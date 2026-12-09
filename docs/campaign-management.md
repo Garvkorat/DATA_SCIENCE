@@ -52,6 +52,7 @@ All routes require authentication and the Marketing Manager or Admin role. Mutat
 | PUT | `/api/campaigns/:campaignId` | Marketing Manager | Update configuration and resync audience |
 | GET | `/api/campaigns/:campaignId/audience` | Admin, Marketing Manager | Paginated active membership |
 | POST | `/api/campaigns/:campaignId/audience/refresh` | Marketing Manager | Re-evaluate current companies |
+| DELETE | `/api/campaigns/:campaignId` | Marketing Manager | Archive campaign; retain membership history |
 | GET | `/api/campaigns/:campaignId/performance` | Admin, Marketing Manager | Counts and conversion rate |
 
 Request example:

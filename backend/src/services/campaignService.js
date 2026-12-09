@@ -5,19 +5,11 @@ import Company from "../models/Company.js";
 import Contact from "../models/Contact.js";
 import Lead from "../models/Lead.js";
 import { httpError } from "../utils/httpError.js";
-const esc = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+import { buildCampaignCriteriaFilter, calculateCampaignConversionRate } from "../utils/campaignRules.js";
 const canManage = user => user.role === "Marketing Manager";
 function assertManager(user) { if (!canManage(user)) throw httpError(403, "Only a Marketing Manager can create or change campaigns."); }
-function criteriaFilter(criteria) {
- const filter = { isArchived: false, intentScore: { $gte: criteria.minIntentScore ?? 0 } };
- if (criteria.industry) filter.industry = new RegExp("^" + esc(criteria.industry) + "$", "i");
- if (criteria.location) filter.location = new RegExp(esc(criteria.location), "i");
- if (criteria.companySizes?.length) filter.companySize = { $in: criteria.companySizes };
- if (criteria.accountStatuses?.length) filter.accountStatus = { $in: criteria.accountStatuses };
- return filter;
-}
 export async function selectEligibleCompanies(criteria) {
- return Company.find(criteriaFilter(criteria)).select("_id name industry location companySize accountStatus intentScore").sort({ intentScore: -1, name: 1 }).lean();
+ return Company.find(buildCampaignCriteriaFilter(criteria)).select("_id name industry location companySize accountStatus intentScore").sort({ intentScore: -1, name: 1 }).lean();
 }
 async function syncAudience(campaign, criteria) {
  const eligible = await selectEligibleCompanies(criteria);
@@ -69,6 +61,8 @@ export async function updateCampaign(user, id, payload) {
  const campaign = await Campaign.findOne({ _id: id, createdBy: user._id });
  if (!campaign) throw httpError(404, "Campaign not found.");
  if (["Completed", "Archived"].includes(campaign.status)) throw httpError(409, "Completed or archived campaigns cannot be edited.");
+ const nextStart = payload.startsAt ?? campaign.startsAt, nextEnd = payload.endsAt ?? campaign.endsAt;
+ if (nextEnd <= nextStart) throw httpError(400, "endsAt must be later than startsAt.");
  Object.assign(campaign, payload, { updatedBy: user._id });
  await campaign.save();
  const audienceCount = payload.targetCriteria ? await syncAudience(campaign, campaign.targetCriteria) : await CampaignAccount.countDocuments({ campaign: campaign._id, status: "Active" });
@@ -101,7 +95,7 @@ export async function getCampaignPerformance(user, id) {
  ]);
  return {
   targetedCompanies, targetedContacts: targetedContacts[0]?.count || 0, enquiries, convertedLeads,
-  conversionRate: enquiries ? Number((convertedLeads / enquiries * 100).toFixed(2)) : 0,
+  conversionRate: calculateCampaignConversionRate(convertedLeads, enquiries),
   attributionDefinition: "An enquiry is a non-archived Lead explicitly created with this campaign while the company is an active member and the campaign is Active within its date window. A conversion is one of those Leads with status Converted.",
   resultsLabel: "Recorded CRM attribution only; no email opens, clicks, ad impressions, or paid-media results are tracked."
  };

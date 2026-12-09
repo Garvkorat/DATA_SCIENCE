@@ -55,3 +55,23 @@ test("Lead attribution is stored separately from client-controlled campaign data
  assert.equal(schema.path("campaignAccount").options.ref, "CampaignAccount");
  assert.equal(schema.path("campaignAttributionType").options.default, null);
 });
+
+import { validateAttributionQuery } from "../src/middleware/validateCampaign.js";
+import { authorize } from "../src/middleware/authorize.js";
+test("campaign attribution options require one valid company ID and reject extra query fields", () => {
+ const validReq = { query: { companyId: "507f1f77bcf86cd799439011" } }; let validError = null;
+ validateAttributionQuery(validReq, {}, error => { validError = error || null; });
+ assert.equal(validError, null); assert.equal(validReq.validatedQuery.companyId, "507f1f77bcf86cd799439011");
+ const invalidReq = { query: { companyId: "not-an-id", page: "2" } }; let invalidError = null;
+ validateAttributionQuery(invalidReq, {}, error => { invalidError = error || null; });
+ assert.ok(invalidError);
+});
+test("campaign mutation authorization allows Marketing Manager and denies Sales Representative", () => {
+ let managerError = null, repError = null;
+ authorize("Marketing Manager")({ user: { role: "Marketing Manager" } }, {}, error => { managerError = error || null; });
+ authorize("Marketing Manager")({ user: { role: "Sales Representative" } }, {}, error => { repError = error || null; });
+ assert.equal(managerError, null); assert.equal(repError.statusCode, 403);
+});
+test("CampaignAccounts stores whether the matched intent score included simulated signals", () => {
+ assert.equal(CampaignAccount.schema.path("includesSimulatedIntentSignals").options.default, false);
+});

@@ -1261,3 +1261,16 @@ Implemented on the Phase 6 feature branch:
 **Scope boundary:** this is a deterministic rules-based score, not machine learning. It does not claim to predict purchases or guarantee buyer intent.
 
 See [docs/intent-scoring.md](./docs/intent-scoring.md) for formulas, schema fields, API, idempotency, notification conditions, examples, Postman checks, and verification status.
+
+
+## Phase 9 implementation update — Analytics Dashboard
+
+The Analytics Dashboard is implemented through authenticated `GET /api/analytics/dashboard`. MongoDB aggregation pipelines calculate company, contact, lead, high-intent, campaign, conversion and open-pipeline metrics from persisted records. Date filtering defaults to the last 30 days and is limited to 366 days.
+
+Role scopes reuse the existing Company, Contact and Lead scope helpers. Admin sees all records; Sales Manager sees team CRM records; Sales Representative sees owned companies/contacts and assigned leads; Marketing Manager sees company and own-campaign analytics but cannot see sales CRM metrics. Restricted KPIs are returned as null instead of misleading zeroes.
+
+High-intent accounts require a persisted verified intent score of at least 70; simulated activity is excluded. Conversion rate is Converted / (Converted + Lost), excluding open leads. Open pipeline is a current snapshot across visible open leads and is independent of the creation-date filter.
+
+The React dashboard includes date filters, KPI cards, Recharts lead-stage/trend and intent-distribution charts, loading/error/empty states, and role-aware messaging. See [docs/analytics-dashboard.md](./docs/analytics-dashboard.md) for pipeline details, formulas, permissions and verification instructions.
+
+**Verification status:** focused unit tests have been added, but the backend test suite, live MongoDB aggregation, frontend dependency installation/build, browser tests and role-based API checks have not been executed in this environment.

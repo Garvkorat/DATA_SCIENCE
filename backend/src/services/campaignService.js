@@ -9,7 +9,7 @@ import { buildCampaignCriteriaFilter, calculateCampaignConversionRate } from "..
 const canManage = user => user.role === "Marketing Manager";
 function assertManager(user) { if (!canManage(user)) throw httpError(403, "Only a Marketing Manager can create or change campaigns."); }
 export async function selectEligibleCompanies(criteria) {
- return Company.find(buildCampaignCriteriaFilter(criteria)).select("_id name industry location companySize accountStatus intentScore").sort({ intentScore: -1, name: 1 }).lean();
+ return Company.find(buildCampaignCriteriaFilter(criteria)).select("_id name industry location companySize accountStatus intentScore intentScoreBreakdown.simulatedActivityCount").sort({ intentScore: -1, name: 1 }).lean();
 }
 async function syncAudience(campaign, criteria) {
  const eligible = await selectEligibleCompanies(criteria);
@@ -18,7 +18,7 @@ async function syncAudience(campaign, criteria) {
   await CampaignAccount.bulkWrite(eligible.map(company => ({
    updateOne: {
     filter: { campaign: campaign._id, company: company._id },
-    update: { $set: { status: "Active", selectedIntentScore: company.intentScore, removedAt: null }, $setOnInsert: { selectedAt: now } },
+    update: { $set: { status: "Active", selectedIntentScore: company.intentScore, includesSimulatedIntentSignals: (company.intentScoreBreakdown?.simulatedActivityCount || 0) > 0, removedAt: null }, $setOnInsert: { selectedAt: now } },
     upsert: true
    }
   })), { ordered: false });
@@ -87,17 +87,17 @@ export async function listCampaignAccounts(user, id, query) {
 }
 export async function getCampaignPerformance(user, id) {
  const campaign = await accessibleCampaign(user, id);
- const [targetedCompanies, targetedContacts, enquiries, convertedLeads] = await Promise.all([
+ const [targetedCompanies, targetedContacts, enquiries, convertedLeads, simulatedIntentAudienceCount] = await Promise.all([
   CampaignAccount.countDocuments({ campaign: campaign._id, status: "Active" }),
   CampaignAccount.aggregate([{ $match: { campaign: campaign._id, status: "Active" } }, { $lookup: { from: "contacts", localField: "company", foreignField: "company", as: "contactDocs" } }, { $unwind: "$contactDocs" }, { $match: { "contactDocs.isArchived": false } }, { $count: "count" }]),
   Lead.countDocuments({ campaign: campaign._id, isArchived: false }),
   Lead.countDocuments({ campaign: campaign._id, status: "Converted", isArchived: false })
  ]);
  return {
-  targetedCompanies, targetedContacts: targetedContacts[0]?.count || 0, enquiries, convertedLeads,
+  targetedCompanies, targetedContacts: targetedContacts[0]?.count || 0, enquiries, convertedLeads, simulatedIntentAudienceCount,
   conversionRate: calculateCampaignConversionRate(convertedLeads, enquiries),
   attributionDefinition: "An enquiry is a non-archived Lead explicitly created with this campaign while the company is an active member and the campaign is Active within its date window. A conversion is one of those Leads with status Converted.",
-  resultsLabel: "Recorded CRM attribution only; no email opens, clicks, ad impressions, or paid-media results are tracked."
+  resultsLabel: (simulatedIntentAudienceCount ? simulatedIntentAudienceCount + " targeted companies have intent scores that include simulated website activity. " : "No targeted company currently has simulated website activity in its intent-score breakdown. ") + "Lead attribution counts are recorded CRM data only; email opens, clicks, ad impressions, and paid-media results are not tracked."
  };
 }
 export async function refreshCampaignAudience(user, id) {

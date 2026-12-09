@@ -1,0 +1,15 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/authenticate.js";
+import { authorize } from "../middleware/authorize.js";
+import { requireCsrf } from "../middleware/csrf.js";
+import { validateTaskBody, validateTaskId, validateTaskQuery, validateTaskStatusBody } from "../middleware/validateTask.js";
+import * as c from "../controllers/taskController.js";
+const router = Router();
+router.use(authenticate, authorize("Admin", "Sales Manager", "Sales Representative"));
+router.get("/assignees", c.assignees);
+router.get("/", validateTaskQuery, c.list);
+router.post("/", requireCsrf, validateTaskBody, c.create);
+router.get("/:taskId", validateTaskId, c.get);
+router.put("/:taskId", requireCsrf, validateTaskId, validateTaskBody, c.update);
+router.patch("/:taskId/status", requireCsrf, validateTaskId, validateTaskStatusBody, c.status);
+export default router;

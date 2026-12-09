@@ -18,3 +18,39 @@ test("conversion rate uses campaign-attributed enquiries as denominator", () => 
 test("invalid conversion counts cannot create negative or above-100 rates", () => {
  assert.throws(() => calculateCampaignConversionRate(-1, 5)); assert.throws(() => calculateCampaignConversionRate(6, 5));
 });
+
+import { validateCampaignBody } from "../src/middleware/validateCampaign.js";
+import Campaign from "../src/models/Campaign.js";
+import CampaignAccount from "../src/models/CampaignAccount.js";
+function runValidation(body, method = "POST") {
+ const req = { body, method }; let error = null;
+ validateCampaignBody(req, {}, nextError => { error = nextError || null; });
+ return { error, validatedBody: req.validatedBody };
+}
+const validCampaign = { name: "Jewellery Growth", targetCriteria: { industry: "Jewellery", location: "India", minIntentScore: 60, companySizes: ["Medium", "Large"], accountStatuses: ["Prospect"] }, startsAt: "2026-12-10T00:00:00.000Z", endsAt: "2027-01-31T23:59:59.000Z" };
+test("campaign request validates required fields and date range", () => {
+ const result = runValidation(validCampaign);
+ assert.equal(result.error, null); assert.equal(result.validatedBody.targetCriteria.minIntentScore, 60);
+});
+test("campaign rejects end date equal to or earlier than start date", () => {
+ assert.match(runValidation({ ...validCampaign, endsAt: validCampaign.startsAt }).error.message, /endsAt/);
+ assert.match(runValidation({ ...validCampaign, endsAt: "2026-12-01T00:00:00.000Z" }).error.message, /endsAt/);
+});
+test("campaign rejects out-of-range intent score, invalid enum and unknown client company IDs", () => {
+ assert.match(runValidation({ ...validCampaign, targetCriteria: { minIntentScore: 101 } }).error.message, /minIntentScore/);
+ assert.match(runValidation({ ...validCampaign, targetCriteria: { companySizes: ["Gigantic"] } }).error.message, /companySizes/);
+ assert.match(runValidation({ ...validCampaign, companyIds: ["507f1f77bcf86cd799439011"] }).error.message, /Unexpected or protected field/);
+});
+test("campaign rejects invalid status and duplicate criteria values", () => {
+ assert.match(runValidation({ ...validCampaign, status: "Sending Emails" }).error.message, /status/);
+ assert.match(runValidation({ ...validCampaign, targetCriteria: { companySizes: ["Large", "Large"] } }).error.message, /companySizes/);
+});
+test("CampaignAccounts has a unique compound campaign/company index", () => {
+ assert.ok(CampaignAccount.schema.indexes().some(([keys, options]) => keys.campaign === 1 && keys.company === 1 && options.unique === true));
+});
+test("Lead attribution is stored separately from client-controlled campaign data", () => {
+ const schema = (await import("../src/models/Lead.js")).default.schema;
+ assert.equal(schema.path("campaign").options.ref, "Campaign");
+ assert.equal(schema.path("campaignAccount").options.ref, "CampaignAccount");
+ assert.equal(schema.path("campaignAttributionType").options.default, null);
+});

@@ -37,3 +37,14 @@ export async function createHighIntentNotification({ company, score, transitionA
   metadata: { score, companyId: String(company._id), transitionAt }
  });
 }
+
+export async function notifyCampaignTargetReached({ recipient, campaign, target, actual, eventKey }) {
+ if (!recipient || !campaign?._id || !eventKey) return { created: false, skipped: true };
+ return createNotification({
+  recipient, campaign: campaign._id, type: "campaign_target_reached",
+  title: "Campaign target reached",
+  message: "A campaign you manage has reached its configured target.",
+  dedupeKey: "campaign-target:" + campaign._id + ":" + eventKey,
+  metadata: { campaignId: String(campaign._id), target, actual }
+ });
+}

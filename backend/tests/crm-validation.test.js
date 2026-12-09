@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import mongoose from "mongoose";
+import Contact from "../src/models/Contact.js";
+import Lead,{LEAD_STAGES} from "../src/models/Lead.js";
+import LeadInteraction,{INTERACTION_TYPES} from "../src/models/LeadInteraction.js";
+import {validateContactBody,validateLeadBody,validateLeadQuery,validateStatusBody,validateInteractionBody} from "../src/middleware/validateCrm.js";
+import {canTransition,buildLeadScope} from "../src/services/leadService.js";
+function run(m,req){let error=null;m(req,{},e=>{error=e||null;});return error;}
+test("Contact requires a company ObjectId and rejects protected fields",()=>{const id=new mongoose.Types.ObjectId().toString();assert.equal(run(validateContactBody,{method:"POST",body:{firstName:"Rahul",companyId:id}}),null);assert.equal(run(validateContactBody,{method:"POST",body:{firstName:"Rahul",companyId:id,ownerUser:"x"}}).statusCode,400);});
+test("Lead creation validates company and contact references and rejects client status",()=>{const id=new mongoose.Types.ObjectId().toString();assert.equal(run(validateLeadBody,{method:"POST",body:{title:"Software requirement",companyId:id,contactId:id}}),null);assert.equal(run(validateLeadBody,{method:"POST",body:{title:"Deal",companyId:id,contactId:id,status:"Converted"}}).statusCode,400);});
+test("Lead list pagination and filters are bounded",()=>{assert.equal(run(validateLeadQuery,{query:{limit:"10000"}}).statusCode,400);assert.equal(run(validateLeadQuery,{query:{status:"Won"}}).statusCode,400);});
+test("Status transitions follow the prescribed funnel and terminal stages cannot reopen",()=>{assert.deepEqual(LEAD_STAGES,["New","Contacted","Qualified","Proposal","Negotiation","Converted","Lost"]);assert.equal(canTransition("New","Contacted"),true);assert.equal(canTransition("New","Proposal"),false);assert.equal(canTransition("Negotiation","Converted"),true);assert.equal(canTransition("Proposal","Converted"),false);assert.equal(canTransition("Converted","New"),false);assert.equal(canTransition("Lost","Contacted"),false);assert.equal(canTransition("Qualified","Lost"),true);});
+test("Lead scope keeps representatives inside assigned leads",()=>{const id=new mongoose.Types.ObjectId();assert.equal(String(buildLeadScope({role:"Sales Representative",_id:id}).assignedTo),String(id));});
+test("Lead model validates required ObjectId relationships and stage values",()=>{const id=new mongoose.Types.ObjectId();const lead=new Lead({title:"CRM software",company:id,contact:id,assignedTo:id,createdBy:id,updatedBy:id,stageHistory:[{stage:"New",changedBy:id}]});assert.equal(lead.validateSync(),undefined);const bad=new Lead({title:"CRM",company:id,contact:id,assignedTo:id,createdBy:id,updatedBy:id,status:"Won"});assert.ok(bad.validateSync().errors.status);});
+test("Interaction model requires a known interaction type",()=>{assert.deepEqual(INTERACTION_TYPES,["Call","Email","Meeting","Note","Demo","Other"]);const id=new mongoose.Types.ObjectId();const good=new LeadInteraction({lead:id,type:"Call",summary:"Initial call",createdBy:id});assert.equal(good.validateSync(),undefined);});
+test("Status endpoint rejects invalid and protected request fields",()=>{assert.equal(run(validateStatusBody,{body:{status:"Won"}}).statusCode,400);assert.equal(run(validateStatusBody,{body:{status:"Converted",assignedTo:"x"}}).statusCode,400);});
+test("Interaction request validates allowed fields",()=>{assert.equal(run(validateInteractionBody,{body:{type:"Email",summary:"Proposal sent"}}),null);assert.equal(run(validateInteractionBody,{body:{type:"Email",summary:"x",lead:"id"}}).statusCode,400);});

@@ -1,1 +1,1 @@
-export function notFound(req, res) { res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` }); }
+export function notFound(req, res) { res.status(404).json({ success: false, message: "API route not found." }); }

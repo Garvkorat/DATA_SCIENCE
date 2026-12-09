@@ -545,3 +545,21 @@ Therefore:
 ## 20. Final development principle
 
 **Build the required workflow first. Keep security on the server. Keep business rules in backend services. Validate every boundary. Test every role. Add optional complexity only when the core product is reliable.**
+
+
+## Phase 2 implementation update — Authentication and User Management
+
+See [docs/authentication.md](./docs/authentication.md) for the selected cookie/CSRF design, request flows, route table, Postman examples, role rules, file map, and negative-test cases.
+
+Implemented on the Phase 2 feature branch:
+- bcrypt password hashing (cost 12) and password comparison; hashes are excluded from normal queries and safe responses.
+- JWT signature/algorithm/issuer/audience/expiry verification plus MongoDB session checks on protected requests.
+- HttpOnly SameSite cookie (Secure in production), explicit credentialed CORS, and double-submit CSRF validation.
+- Login/registration rate limiting; generic invalid-credential response.
+- Registration disabled by default; enabled public registration can only create Sales Representative users.
+- Admin-only create/list/update user endpoints, protected role assignment, account deactivation, session revocation, and last-active-Admin protection.
+- Own-profile update and password change; password change revokes all active sessions.
+- React AuthContext, cookie-aware Axios client, protected routes, role-aware navigation, profile/login/register screens, and Admin user management screen.
+- Bootstrap command for the first administrator and focused unit tests.
+
+**Not yet verified:** this branch has not been run against a local MongoDB instance or browser. Unit/API integration tests, Postman negative cases, and production deployment checks must be executed before merge/release. Record-level scopes for companies/leads/campaigns are not implemented until those later modules exist.

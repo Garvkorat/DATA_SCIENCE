@@ -1,0 +1,15 @@
+import { Router } from "express";
+import rateLimit from "express-rate-limit";
+import { issueCsrf, register, loginUser, logout, getMe, updateMe, updateMyPassword } from "../controllers/authController.js";
+import { authenticate } from "../middleware/authenticate.js";
+import { requireCsrf } from "../middleware/csrf.js";
+const router = Router();
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-8", legacyHeaders: false, message: { success: false, message: "Too many authentication attempts. Try again later." } });
+router.get("/csrf", issueCsrf);
+router.post("/register", authLimiter, requireCsrf, register);
+router.post("/login", authLimiter, requireCsrf, loginUser);
+router.post("/logout", authenticate, requireCsrf, logout);
+router.get("/me", authenticate, getMe);
+router.put("/me", authenticate, requireCsrf, updateMe);
+router.put("/me/password", authenticate, requireCsrf, updateMyPassword);
+export default router;

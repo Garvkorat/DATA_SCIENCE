@@ -1,0 +1,15 @@
+process.env.MONGODB_URI ||= "mongodb://127.0.0.1:27017/marketpulse-test";
+process.env.JWT_SECRET = "test_only_secret_value_which_is_long_enough_123456789";
+process.env.CLIENT_ORIGIN ||= "http://localhost:5173";
+import test from "node:test";
+import assert from "node:assert/strict";
+const { createCsrfToken, safeEqual, hashSessionId, createAccessToken, verifyAccessToken } = await import("../src/utils/auth.js");
+const { validateEmail, validatePassword } = await import("../src/middleware/validate.js");
+const { authorize } = await import("../src/middleware/authorize.js");
+const { requireCsrf } = await import("../src/middleware/csrf.js");
+test("CSRF tokens are random and safely compared", () => { const a = createCsrfToken(), b = createCsrfToken(); assert.notEqual(a, b); assert.equal(safeEqual(a, a), true); assert.equal(safeEqual(a, b), false); assert.equal(safeEqual(a, undefined), false); });
+test("session IDs are stored as one-way SHA-256 hashes", () => { assert.equal(hashSessionId("session").length, 64); assert.notEqual(hashSessionId("session"), "session"); });
+test("JWT contains signed subject/session claims", () => { const token = createAccessToken("507f1f77bcf86cd799439011", "session-id"); const decoded = verifyAccessToken(token); assert.equal(decoded.sub, "507f1f77bcf86cd799439011"); assert.equal(decoded.sid, "session-id"); assert.throws(() => verifyAccessToken("not.a.jwt")); });
+test("email and password validation rejects malformed inputs", () => { assert.equal(validateEmail("not-an-email"), false); assert.equal(validateEmail("a@b.com"), true); assert.equal(validatePassword("short"), false); assert.equal(validatePassword("this is long enough"), true); assert.equal(validatePassword("😀".repeat(20)), false); });
+test("role middleware rejects missing and disallowed roles", () => { const nextError = []; authorize("Admin")({ user: null }, {}, error => nextError.push(error)); assert.equal(nextError[0].statusCode, 401); authorize("Admin")({ user: { role: "Sales Representative" } }, {}, error => nextError.push(error)); assert.equal(nextError[1].statusCode, 403); let passed = false; authorize("Admin")({ user: { role: "Admin" } }, {}, error => { if (!error) passed = true; }); assert.equal(passed, true); });
+test("CSRF middleware rejects missing and mismatched tokens", () => { const errors = []; requireCsrf({ method: "POST", cookies: { mp_csrf: "abc" }, get: () => "wrong" }, {}, error => errors.push(error)); assert.equal(errors[0].statusCode, 403); let passed = false; requireCsrf({ method: "POST", cookies: { mp_csrf: "abc" }, get: () => "abc" }, {}, error => { if (!error) passed = true; }); assert.equal(passed, true); });

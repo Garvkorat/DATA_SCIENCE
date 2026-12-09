@@ -329,3 +329,18 @@ The intended outcome is a working educational B2B sales intelligence platform th
 ---
 
 **Author:** Garv Korat
+
+
+## Phase 2 — Authentication and User Management
+
+The Phase 2 feature branch adds the Module 1 authentication implementation. See [docs/authentication.md](./docs/authentication.md) for the complete architecture, sequence diagrams, route table, security decisions, Postman steps, and test cases.
+
+Highlights:
+- bcrypt password hashes; no plaintext password storage.
+- JWT in an HttpOnly cookie, backed by revocable MongoDB sessions.
+- CSRF double-submit protection and explicit credentialed CORS.
+- Login/registration rate limiting.
+- Admin-only user and role management; public registration is disabled by default and cannot assign privileged roles.
+- React authentication context, protected routes, profile/password screens, and Admin user management UI.
+
+**Verification status:** source code and focused unit tests have been added, but local MongoDB integration, frontend build, Postman negative cases, and browser checks remain to be run. Team/assigned-record permissions for later business modules must be enforced in those modules' database queries.

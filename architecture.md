@@ -1140,3 +1140,12 @@ Think about MarketPulse as one connected workflow:
 If you understand this flow, you understand the main architecture of MarketPulse.
 
 **MarketPulse — Build. Analyze. Prioritize. Convert.**
+
+
+## Phase 2 implementation update — Module 1
+
+The initial authentication implementation is documented in [docs/authentication.md](./docs/authentication.md). The selected browser transport is a short-lived JWT in an HttpOnly cookie, with a MongoDB-backed revocable session and a double-submit CSRF cookie/header. Cookie settings are HttpOnly, SameSite=Strict, Secure in production; CORS uses the explicit `CLIENT_ORIGIN`.
+
+The backend includes User and AuthSession models, bcrypt hashing, login/register/logout/current-user/profile/password routes, JWT/session middleware, role middleware, Admin user-management routes, and a first-Admin bootstrap script. Public registration is disabled by default and, when enabled, can create only Sales Representative users. Admin creation is the only API path that accepts role assignment.
+
+**Scope boundary:** Module 1 enforces own-profile access and Admin-only user administration. Sales Manager team-record, Sales Representative assigned-lead, and Marketing Manager campaign record scopes must be applied inside the corresponding future module services; those business collections do not exist in this phase. Do not treat React route guards as security enforcement.

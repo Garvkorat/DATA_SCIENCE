@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/authenticate.js";
+import { authorize } from "../middleware/authorize.js";
+import { requireCsrf } from "../middleware/csrf.js";
+import { listUsers, adminCreateUser, adminUpdateUser } from "../controllers/authController.js";
+const router = Router();
+router.use(authenticate);
+router.get("/", authorize("Admin"), listUsers);
+router.post("/", authorize("Admin"), requireCsrf, adminCreateUser);
+router.patch("/:userId", authorize("Admin"), requireCsrf, adminUpdateUser);
+export default router;

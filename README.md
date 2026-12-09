@@ -4,7 +4,7 @@
 
 MarketPulse is a proposed MERN-stack B2B sales and marketing intelligence platform. It is designed to help sales and marketing teams organize target companies, manage contacts and leads, track website engagement, calculate buying intent, run campaigns, and monitor performance.
 
-The repository includes the Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and the Phase 5 website activity tracker on `main`; Phase 6 buying-intent scoring is being implemented on its feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
+The repository includes the Phase 1–7 foundation, authentication, company/contact/lead management, website activity tracking, buying-intent scoring and marketing campaign management. Phase 8 task management and persistent/realtime notifications is implemented on its feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
 
 ## Table of contents
 
@@ -245,7 +245,7 @@ Every protected endpoint must apply backend authentication and authorization, va
 
 ### Current repository state
 
-The repository includes the React/Vite frontend, Express API, MongoDB/Mongoose setup, Phases 1–5 on `main`, and Phase 6 buying-intent scoring on its feature branch. Campaign management, analytics, and the full task/notification workflows remain future work.
+The repository includes the React/Vite frontend, Express API, MongoDB/Mongoose setup, Phases 1–7 on `main`, and Phase 8 task management and notifications on its feature branch. Analytics remains future work.
 
 ### Prerequisites
 
@@ -302,7 +302,7 @@ These are verification instructions, not evidence that runtime tests have alread
 - [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
 - [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
 - [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.
-- [docs/intent-scoring.md](./docs/intent-scoring.md) — Phase 6 scoring rules, aggregation, score breakdown, recalculation, notification conditions and tests.
+- [docs/intent-scoring.md](./docs/intent-scoring.md) — Phase 6 scoring rules, aggregation, score breakdown, recalculation, notification conditions and tests.\n- [docs/campaign-management.md](./docs/campaign-management.md) — Phase 7 campaign targeting, membership, attribution and performance.\n- [docs/task-notifications.md](./docs/task-notifications.md) — Phase 8 tasks, role scope, persistent notifications, Socket.IO authentication and offline recovery.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -328,11 +328,11 @@ These are verification instructions, not evidence that runtime tests have alread
 
 ## Project status
 
-**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and Phase 5 website activity tracking on `main`; Phase 6 buying-intent scoring is implemented on its feature branch.
+**Implemented source:** Phases 1–7 are merged into `main`. Phase 8 task management and notifications is implemented on `feature/phase-8-task-management-notifications`.
 
 **Not yet verified in a local runtime:** backend test suite, MongoDB integration, frontend production build, browser workflows, Postman role-isolation cases, and deployment configuration. Do not treat the feature as release-ready until these checks pass.
 
-The remaining modules—campaign management, analytics, and full task/notification APIs and realtime delivery—are planned work.
+Analytics is the remaining core module. Phase 8 still requires local tests, MongoDB integration, socket/browser checks and review before merge.
 
 ---
 

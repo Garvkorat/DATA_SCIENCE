@@ -76,12 +76,14 @@ export default function DashboardPage() {
       {["Sales Manager", "Sales Representative"].includes(user.role) && <p className="analytics-notice">Campaign totals are unavailable because campaign access is limited to Admin and Marketing Manager roles.</p>}
 
       <section className="analytics-chart-grid">
-        <ChartPanel title="Lead pipeline by stage" description="Visible leads created in the selected period." empty={!stageHasData}>
-          <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={stages}><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis dataKey="stage" stroke="#9aabc2"/><YAxis allowDecimals={false} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Bar dataKey="count" name="Leads" radius={[6,6,0,0]}>{stages.map((entry,index)=><Cell key={entry.stage} fill={palette[index%palette.length]}/>)}</Bar></BarChart></ResponsiveContainer></div>
-        </ChartPanel>
-        <ChartPanel title="Lead creation trend" description="Number of leads created per month." empty={!monthlyHasData}>
-          <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={monthly}><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis dataKey="month" stroke="#9aabc2"/><YAxis allowDecimals={false} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Line type="monotone" dataKey="leads" name="Leads" stroke="#65d6c4" strokeWidth={3} dot={{ r: 4 }}/></LineChart></ResponsiveContainer></div>
-        </ChartPanel>
+        {data.visibility.contactsAndLeads && <>
+          <ChartPanel title="Lead pipeline by stage" description="Visible leads created in the selected period." empty={!stageHasData}>
+            <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={stages}><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis dataKey="stage" stroke="#9aabc2"/><YAxis allowDecimals={false} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Bar dataKey="count" name="Leads" radius={[6,6,0,0]}>{stages.map((entry,index)=><Cell key={entry.stage} fill={palette[index%palette.length]}/>)}</Bar></BarChart></ResponsiveContainer></div>
+          </ChartPanel>
+          <ChartPanel title="Lead creation trend" description="Number of leads created per month." empty={!monthlyHasData}>
+            <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={monthly}><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis dataKey="month" stroke="#9aabc2"/><YAxis allowDecimals={false} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Line type="monotone" dataKey="leads" name="Leads" stroke="#65d6c4" strokeWidth={3} dot={{ r: 4 }}/></LineChart></ResponsiveContainer></div>
+          </ChartPanel>
+        </>}
         <ChartPanel title="Company intent categories" description="Persisted intent category distribution for companies created in the selected period." empty={!intentHasData}>
           <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={intent} dataKey="companies" nameKey="category" cx="50%" cy="50%" outerRadius={100} label>{intent.map((entry,index)=><Cell key={entry.category} fill={palette[index%palette.length]}/>)}</Pie><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Legend/></PieChart></ResponsiveContainer></div>
         </ChartPanel>

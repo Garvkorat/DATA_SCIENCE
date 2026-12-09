@@ -34,6 +34,8 @@ test("dashboard totals preserve null for metrics a role cannot access", () => {
     totalCompanies: 120, totalContacts: null, totalLeads: null, highIntentAccounts: 12,
     activeCampaigns: null, convertedLeads: null, conversionRate: null, estimatedOpenPipeline: 0
   });
+  const restrictedPipeline = calculateDashboardMetrics({ companies: 0, openPipeline: null });
+  assert.equal(restrictedPipeline.estimatedOpenPipeline, null);
 });
 
 test("admin sees all CRM data scopes", () => {

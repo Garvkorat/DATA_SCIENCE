@@ -75,7 +75,7 @@ Request example:
 
 ## Attribution and performance definitions
 
-A campaign membership alone does not prove that a lead or sale came from the campaign. A lead counts as an enquiry only when a permitted CRM user explicitly supplies `campaignId` while creating the lead, the company is an Active CampaignAccount member, and the campaign is Active within its date window. The backend resolves and stores Campaign and CampaignAccount references; the browser cannot set these database references directly. Attribution type is recorded as `manual`. Example lead-create payload includes `campaignId`; the lead update API does not allow changing or adding campaign attribution after creation.
+A campaign membership alone does not prove that a lead or sale came from the campaign. A lead counts as an enquiry only when a permitted CRM user explicitly supplies `campaignId` while creating the lead, the company is an Active CampaignAccount member, and the campaign is Active within its date window. The backend resolves and stores Campaign and CampaignAccount references; the browser cannot set these database references directly. Attribution type is recorded as `manual`. Example lead-create payload includes `campaignId`; the lead update API does not allow changing or adding campaign attribution after creation. The lead form obtains valid options from `GET /api/campaigns/attribution-options?companyId=...`; the endpoint checks the requesting user’s company scope and returns only active campaigns that currently contain that company.
 
 - Targeted companies = active CampaignAccounts.
 - Targeted contacts = active Contact records belonging to those member companies.

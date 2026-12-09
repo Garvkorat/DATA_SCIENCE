@@ -7,7 +7,8 @@ const { default: Task, TASK_STATUSES } = await import("../src/models/Task.js");
 const { default: Notification, NOTIFICATION_TYPES } = await import("../src/models/Notification.js");
 const { buildTaskScope, effectiveTaskStatus, canAssignTask } = await import("../src/services/taskService.js");
 const { validateTaskBody, validateTaskQuery, validateTaskStatusBody } = await import("../src/middleware/validateTask.js");
-const { validateNotificationQuery } = await import("../src/middleware/validateNotification.js");\nconst { safeNotificationPayload } = await import("../src/services/notificationService.js");
+const { validateNotificationQuery } = await import("../src/middleware/validateNotification.js");
+const { safeNotificationPayload } = await import("../src/services/notificationService.js");
 function run(middleware,req){let error=null;middleware(req,{},value=>{error=value||null;});return error;}
 const id="507f1f77bcf86cd799439011";
 test("task visibility is restricted by role",()=>{

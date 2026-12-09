@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { useAuth } from "../context/AuthContext.jsx";
+import apiClient from "../services/apiClient.js";
+export default function ProfilePage() {
+ const { user, refreshUser, logout } = useAuth();
+ const [profile, setProfile] = useState({ name: user.name, email: user.email }), [password, setPassword] = useState({ currentPassword: "", newPassword: "" }), [message, setMessage] = useState(""), [error, setError] = useState("");
+ async function saveProfile(e) { e.preventDefault(); setError(""); setMessage(""); try { await apiClient.put("/auth/me", profile); await refreshUser(); setMessage("Profile updated."); } catch (err) { setError(err.response?.data?.message || "Could not update profile."); } }
+ async function changePassword(e) { e.preventDefault(); setError(""); setMessage(""); try { await apiClient.put("/auth/me/password", password); setMessage("Password changed. Sign in again."); await logout(); } catch (err) { setError(err.response?.data?.message || "Could not change password."); } }
+ return <main className="auth-card"><h1>My profile</h1><p>{user.role}</p><form onSubmit={saveProfile}><label>Name<input required value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} /></label><label>Email<input type="email" required value={profile.email} onChange={e => setProfile({ ...profile, email: e.target.value })} /></label><button>Save profile</button></form><hr/><h2>Change password</h2><form onSubmit={changePassword}><label>Current password<input type="password" required value={password.currentPassword} onChange={e => setPassword({ ...password, currentPassword: e.target.value })} /></label><label>New password<input type="password" required minLength="12" maxLength="72" value={password.newPassword} onChange={e => setPassword({ ...password, newPassword: e.target.value })} /></label><button>Change password</button></form>{message && <p className="success">{message}</p>}{error && <p className="error" role="alert">{error}</p>}</main>;
+}

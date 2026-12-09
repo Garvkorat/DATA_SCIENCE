@@ -69,7 +69,10 @@ export async function recalculateCompanyIntentScore(companyId) {
 }
 
 export async function recalculateIntentForUser(user, companyId) {
- const company = await Company.findOne({ _id: companyId, ...buildCompanyScope(user) }).select("_id");
+ if (!mongoose.isValidObjectId(companyId)) throw httpError(400, "Invalid company ID.");
+ const scope = buildCompanyScope(user);
+ if (user.role === "Sales Representative") scope.isArchived = false;
+ const company = await Company.findOne({ _id: companyId, ...scope }).select("_id");
  if (!company) throw httpError(404, "Company not found.");
  return recalculateCompanyIntentScore(company._id);
 }

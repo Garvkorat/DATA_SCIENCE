@@ -1,0 +1,16 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/authenticate.js";
+import { authorize } from "../middleware/authorize.js";
+import { requireCsrf } from "../middleware/csrf.js";
+import { validateCampaignBody, validateCampaignId, validateCampaignQuery } from "../middleware/validateCampaign.js";
+import * as controller from "../controllers/campaignController.js";
+const router = Router();
+router.use(authenticate, authorize("Admin", "Marketing Manager"));
+router.get("/", validateCampaignQuery, controller.list);
+router.post("/", authorize("Marketing Manager"), requireCsrf, validateCampaignBody, controller.create);
+router.get("/:campaignId/audience", validateCampaignId, validateCampaignQuery, controller.audience);
+router.get("/:campaignId/performance", validateCampaignId, controller.performance);
+router.post("/:campaignId/audience/refresh", authorize("Marketing Manager"), requireCsrf, validateCampaignId, controller.refresh);
+router.get("/:campaignId", validateCampaignId, controller.get);
+router.put("/:campaignId", authorize("Marketing Manager"), requireCsrf, validateCampaignId, validateCampaignBody, controller.update);
+export default router;

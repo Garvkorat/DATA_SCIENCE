@@ -80,7 +80,7 @@ export async function listAssignableUsers(user) {
 export async function listTasks(user, query) {
  assertTaskRole(user);
  const filter = { ...buildTaskScope(user) };
- if (query.status === "Overdue") filter.status = { $ne: "Completed" }, filter.dueAt = { $lt: new Date() };
+ if (query.status === "Overdue") { filter.status = { $ne: "Completed" }; filter.dueAt = { $lt: new Date() }; }
  else if (query.status) filter.status = query.status;
  if (query.priority) filter.priority = query.priority;
  const [tasks, total] = await Promise.all([
@@ -104,7 +104,7 @@ export async function createTask(user, body) {
  const assignee = await resolveAssignee(user, body.assignedToId);
  const task = await Task.create({
   title: body.title, description: body.description || "", ...links,
-  assignedTo: assignee._id, teamId: assignee.teamId || links.teamId || null,
+  assignedTo: assignee._id, teamId: assignee.teamId || null,
   dueAt, priority: body.priority || "Medium", status: "Pending",
   createdBy: user._id, updatedBy: user._id
  });
@@ -125,13 +125,13 @@ export async function updateTask(user, taskId, body) {
  if (body.priority !== undefined) task.priority = body.priority;
  if (body.companyId !== undefined || body.leadId !== undefined) {
   const links = await resolveLinks(user, body.companyId || task.company, body.leadId === undefined ? task.lead : body.leadId);
-  task.company = links.company; task.lead = links.lead; task.teamId = links.teamId;
+  task.company = links.company; task.lead = links.lead;
  }
  if (body.assignedToId !== undefined) {
   if (!["Admin", "Sales Manager"].includes(user.role)) throw httpError(403, "Only Admin or Sales Manager can reassign tasks.");
   const assignee = await resolveAssignee(user, body.assignedToId);
   if (idOf(task.assignedTo) !== idOf(assignee._id)) {
-   task.assignedTo = assignee._id; task.teamId = assignee.teamId || task.teamId; task.assignedAt = new Date();
+   task.assignedTo = assignee._id; task.teamId = assignee.teamId || null; task.assignedAt = new Date();
   }
  }
  task.updatedBy = user._id;

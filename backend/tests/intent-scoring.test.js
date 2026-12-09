@@ -1,5 +1,5 @@
 import test from "node:test";
-import assert from "node:assert/strict";
+import assert from "node:assert/strict";\nimport mongoose from "mongoose";
 import { ACTIVITY_POINTS } from "../src/utils/activityRules.js";
 import {
  calculateIntentScore,
@@ -81,4 +81,23 @@ test("high-intent notification requires a verified score transition to 70", () =
  assert.equal(isVerifiedHighIntentTransition(70, 80), false);
  assert.equal(isVerifiedHighIntentTransition(69, 69), false);
  assert.equal(isVerifiedHighIntentTransition(0, 100), true);
+});
+
+test("Company schema stores a bounded score and intent category", () => {
+ const id = new mongoose.Types.ObjectId();
+ const valid = new Company({ name: "ABC Jewellery", ownerUser: id, createdBy: id, updatedBy: id, intentScore: 50, intentCategory: "Medium Intent", intentScoreBreakdown: { uncappedScore: 50, cappedScore: 50, verifiedScore: 0 } });
+ assert.equal(valid.validateSync(), undefined);
+ const invalid = new Company({ name: "ABC Jewellery", ownerUser: id, createdBy: id, updatedBy: id, intentScore: 101 });
+ assert.ok(invalid.validateSync().errors.intentScore);
+});
+
+test("Company API validation rejects client-owned intent fields", () => {
+ const error = validateCompanyBody({ method: "PUT", body: { intentScore: 100 } }, {}, next => next());
+ assert.equal(error.statusCode, 400);
+});
+
+test("Notification schema has a unique idempotency key", () => {
+ const indexes = Notification.schema.indexes();
+ const dedupeIndex = indexes.find(([keys]) => keys.dedupeKey === 1);
+ assert.equal(dedupeIndex?.[1]?.unique, true);
 });

@@ -27,6 +27,7 @@ export default function CompanyForm() {
   finally { setBusy(false); }
  }
  if (loading) return <main className="container"><p>Loading company details…</p></main>;
+ if (editing && error) return <main className="container"><p className="error" role="alert">{error}</p><button type="button" onClick={() => navigate("/companies")}>Back to companies</button></main>;
  return <main className="container form-page"><p className="eyebrow">COMPANY ACCOUNT</p><h1>{editing ? "Edit company" : "Create company"}</h1><p className="note">Intent score and ownership are managed by trusted backend rules.</p>
   {error && <p className="error" role="alert">{error}</p>}{message && <p className="success" role="status">{message}</p>}
   <form className="company-form" onSubmit={submit}>

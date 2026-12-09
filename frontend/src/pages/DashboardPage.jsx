@@ -69,7 +69,7 @@ export default function DashboardPage() {
         <MetricCard label="Active campaigns" value={metrics.activeCampaigns === null ? null : number(metrics.activeCampaigns)} detail="Active campaign schedule overlaps range"/>
         <MetricCard label="Converted leads" value={metrics.convertedLeads === null ? null : number(metrics.convertedLeads)} detail="Current status is Converted"/>
         <MetricCard label="Conversion rate" value={metrics.conversionRate === null ? null : metrics.conversionRate + "%"} detail="Converted ÷ (Converted + Lost)"/>
-        <MetricCard label="Estimated open pipeline" value={money(metrics.estimatedOpenPipeline)} detail="Current open lead value; known estimates only"/>
+        <MetricCard label="Estimated open pipeline" value={metrics.estimatedOpenPipeline === null ? null : money(metrics.estimatedOpenPipeline)} detail="Current open lead value; known estimates only"/>
       </section>
 
       {user.role === "Marketing Manager" && <p className="analytics-notice">Contacts, leads, conversion and pipeline metrics are unavailable because this role cannot access CRM sales records.</p>}
@@ -94,7 +94,7 @@ export default function DashboardPage() {
       </ul></section>
     </>}
 
-    {!state.loading && !state.error && data && metrics.totalCompanies === 0 && metrics.totalLeads === 0 && metrics.totalContacts === 0 && <section className="empty-state">No dashboard records were found for this date range. Try a wider date range or add company and CRM records.</section>}
+    {!state.loading && !state.error && data && metrics.totalCompanies === 0 && (metrics.totalLeads === null || metrics.totalLeads === 0) && (metrics.totalContacts === null || metrics.totalContacts === 0) && <section className="empty-state">No dashboard records were found for this date range. Try a wider date range or add company and CRM records.</section>}
 
     <nav className="dashboard-links" aria-label="MarketPulse modules">
       <Link to="/companies">Company accounts</Link>

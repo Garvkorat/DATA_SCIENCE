@@ -22,6 +22,7 @@ test("invalid conversion counts cannot create negative or above-100 rates", () =
 import { validateCampaignBody } from "../src/middleware/validateCampaign.js";
 import Campaign from "../src/models/Campaign.js";
 import CampaignAccount from "../src/models/CampaignAccount.js";
+import Lead from "../src/models/Lead.js";
 function runValidation(body, method = "POST") {
  const req = { body, method }; let error = null;
  validateCampaignBody(req, {}, nextError => { error = nextError || null; });
@@ -49,7 +50,7 @@ test("CampaignAccounts has a unique compound campaign/company index", () => {
  assert.ok(CampaignAccount.schema.indexes().some(([keys, options]) => keys.campaign === 1 && keys.company === 1 && options.unique === true));
 });
 test("Lead attribution is stored separately from client-controlled campaign data", () => {
- const schema = (await import("../src/models/Lead.js")).default.schema;
+ const schema = Lead.schema;
  assert.equal(schema.path("campaign").options.ref, "Campaign");
  assert.equal(schema.path("campaignAccount").options.ref, "CampaignAccount");
  assert.equal(schema.path("campaignAttributionType").options.default, null);

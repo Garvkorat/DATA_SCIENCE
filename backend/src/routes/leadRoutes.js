@@ -1,0 +1,17 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/authenticate.js";
+import { authorize } from "../middleware/authorize.js";
+import { requireCsrf } from "../middleware/csrf.js";
+import { validateLeadBody,validateLeadQuery,validateStatusBody,validateAssignmentBody,validateInteractionBody,validateInteractionQuery } from "../middleware/validateCrm.js";
+import * as c from "../controllers/leadController.js";
+const router=Router();router.use(authenticate);
+router.get("/",validateLeadQuery,c.list);
+router.post("/",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,validateLeadBody,c.create);
+router.get("/:leadId/interactions",validateInteractionQuery,c.interactions);
+router.post("/:leadId/interactions",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,validateInteractionBody,c.addInteraction);
+router.patch("/:leadId/status",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,validateStatusBody,c.status);
+router.patch("/:leadId/assignment",authorize("Admin","Sales Manager"),requireCsrf,validateAssignmentBody,c.assign);
+router.get("/:leadId",c.get);
+router.put("/:leadId",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,validateLeadBody,c.update);
+router.delete("/:leadId",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,c.archive);
+export default router;

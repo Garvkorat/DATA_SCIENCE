@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 export const NOTIFICATION_TYPES = ["company_high_intent", "lead_assigned", "lead_status_changed", "task_assigned", "task_due_soon", "campaign_target_reached"];
 const notificationSchema = new mongoose.Schema({
  recipient: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+ actor: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
  company: { type: mongoose.Schema.Types.ObjectId, ref: "Company", default: null, index: true },
  lead: { type: mongoose.Schema.Types.ObjectId, ref: "Lead", default: null, index: true },
  task: { type: mongoose.Schema.Types.ObjectId, ref: "Task", default: null, index: true },

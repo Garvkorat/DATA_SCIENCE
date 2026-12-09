@@ -4,7 +4,7 @@
 
 MarketPulse is a proposed MERN-stack B2B sales and marketing intelligence platform. It is designed to help sales and marketing teams organize target companies, manage contacts and leads, track website engagement, calculate buying intent, run campaigns, and monitor performance.
 
-The repository includes the Phase 1 application foundation, Phase 2 authentication/user management, and the Phase 3 Company & Account Management implementation on its feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
+The repository includes the Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, and Phase 4 contact/lead management on the Phase 4 feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
 
 ## Table of contents
 
@@ -245,7 +245,7 @@ Every protected endpoint must apply backend authentication and authorization, va
 
 ### Current repository state
 
-The repository includes the React/Vite frontend, Express API, MongoDB/Mongoose connection setup, Phase 2 authentication, and Phase 3 company management. Contacts/leads and the remaining business modules are still future work.
+The repository includes the React/Vite frontend, Express API, MongoDB/Mongoose setup, Phase 2 authentication, Phase 3 company management, and Phase 4 contact/lead management on its feature branch. Website activity and the remaining business modules are still future work.
 
 ### Prerequisites
 
@@ -299,7 +299,7 @@ These are verification instructions, not evidence that runtime tests have alread
 - [architecture.md](./architecture.md) — overall architecture, module responsibilities, data flow, and proposed components.
 - [implementation.md](./implementation.md) — implementation standards, security rules, constraints, and testing/release guidance.
 - [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
-- [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
+- [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.\n- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -325,11 +325,11 @@ These are verification instructions, not evidence that runtime tests have alread
 
 ## Project status
 
-**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, and Phase 3 company/account management.
+**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, and Phase 4 contact/lead management (Phase 4 is currently on its feature branch).
 
 **Not yet verified in a local runtime:** backend test suite, MongoDB integration, frontend production build, browser workflows, Postman role-isolation cases, and deployment configuration. Do not treat the feature as release-ready until these checks pass.
 
-The remaining modules—contacts/leads, website activity, intent scoring, campaigns, analytics, tasks and notifications—are planned work.
+The remaining modules—website activity, intent scoring, campaigns, analytics, tasks and notifications—are planned work.
 
 ---
 

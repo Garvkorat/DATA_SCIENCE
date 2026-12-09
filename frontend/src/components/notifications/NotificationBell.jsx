@@ -9,7 +9,7 @@ export default function NotificationBell(){
  const {user}=useAuth();
  const [open,setOpen]=useState(false),[count,setCount]=useState(0),[items,setItems]=useState([]),[error,setError]=useState("");
  async function refresh(){try{const [unread,result]=await Promise.all([fetchUnreadNotificationCount(),fetchNotifications({page:1,limit:5})]);setCount(unread);setItems(result.notifications);}catch(e){setError(e.response?.data?.message||"Unable to load notifications.");}}
- useEffect(()=>{if(!user)return;let active=true;const socket=io(SOCKET_URL,{withCredentials:true,reconnection:true});refresh();socket.on("connect",()=>{if(active)refresh();});socket.on("notification:new",()=>{if(active)refresh();});socket.on("connect_error",()=>{if(active)setError("Realtime connection unavailable. Notification history remains available.");});return()=>{active=false;socket.disconnect();};},[user?._id]);
+ useEffect(()=>{if(!user)return;let active=true;const socket=io(SOCKET_URL,{withCredentials:true,reconnection:true});refresh();socket.on("connect",()=>{if(active)refresh();});socket.on("notification:new",()=>{if(active)refresh();});socket.on("connect_error",()=>{if(active)setError("Realtime connection unavailable. Notification history remains available.");});return()=>{active=false;socket.disconnect();};},[user?.id]);
  async function markAll(){try{await markAllNotificationsRead();setCount(0);setItems(previous=>previous.map(item=>({...item,readAt:item.readAt||new Date().toISOString()})));}catch(e){setError("Unable to mark notifications read.");}}
  function onRead(id){setItems(previous=>previous.map(item=>(item.id||item._id)===id?{...item,readAt:new Date().toISOString()}:item));setCount(value=>Math.max(0,value-1));}
  if(!user)return null;

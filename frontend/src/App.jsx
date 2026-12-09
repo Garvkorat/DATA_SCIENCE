@@ -23,6 +23,9 @@ import ActivitiesPage from "./pages/ActivitiesPage.jsx";
 import CampaignsPage from "./pages/CampaignsPage.jsx";
 import CampaignForm from "./pages/CampaignForm.jsx";
 import CampaignDetailsPage from "./pages/CampaignDetailsPage.jsx";
+import CampaignsPage from "./pages/CampaignsPage.jsx";
+import CampaignForm from "./pages/CampaignForm.jsx";
+import CampaignDetailsPage from "./pages/CampaignDetailsPage.jsx";
 
 function HomePage() {
  const [health, setHealth] = useState({ loading: true, data: null, error: "" });
@@ -42,6 +45,7 @@ export default function App() {
     <Route path="/leads" element={<LeadsPage />} /><Route path="/leads/new" element={<LeadForm />} /><Route path="/leads/:leadId" element={<LeadDetailsPage />} /><Route path="/leads/:leadId/edit" element={<LeadForm />} />
     <Route path="/activities" element={<ActivitiesPage />} />
    </Route>
+   <Route element={<RoleGuard allowedRoles={["Admin", "Marketing Manager"]} />}><Route path="/campaigns" element={<CampaignsPage />} /><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage />} /><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route></Route>
    <Route element={<RoleGuard allowedRoles={["Admin", "Marketing Manager"]} />}><Route path="/campaigns" element={<CampaignsPage />} /><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage />} /><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route></Route>
    <Route element={<RoleGuard allowedRoles={["Admin"]} />}><Route path="/admin/users" element={<AdminUsersPage />} /></Route>
   </Route>

@@ -1,26 +1,25 @@
-import crypto from "node:crypto";
 import { env } from "../config/env.js";
 import { createCsrfToken } from "../utils/auth.js";
 import { httpError } from "../utils/httpError.js";
-import { createUser, login, revokeSession, revokeAllSessions, changePassword, updateProfile, publicUser } from "../services/authService.js";
+import { createUser, login, revokeSession, changePassword, updateProfile, publicUser } from "../services/authService.js";
 import User, { ROLES } from "../models/User.js";
 import AuthSession from "../models/AuthSession.js";
 import { validateEmail, validatePassword } from "../middleware/validate.js";
 const cookieBase = { httpOnly: true, secure: env.nodeEnv === "production", sameSite: "strict", path: "/" };
 function setAuthCookies(res, token) { res.cookie("mp_access", token, { ...cookieBase, maxAge: 15 * 60 * 1000 }); }
 function clearAuthCookies(res) { res.clearCookie("mp_access", cookieBase); res.clearCookie("mp_csrf", { ...cookieBase, httpOnly: false }); }
-function checkCredentials(body) {
- if (!body || typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 80 || !validateEmail(body.email) || !validatePassword(body.password)) throw httpError(400, "Provide a valid name, email, and password (12–72 characters).");
+function checkCredentials(body, allowedKeys) {
+ if (!body || Object.keys(body).some(key => !allowedKeys.includes(key)) || typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 80 || !validateEmail(body.email) || !validatePassword(body.password)) throw httpError(400, "Provide only permitted fields, a valid name/email, and a password of 12–72 bytes.");
 }
 export function issueCsrf(_req, res) { const token = createCsrfToken(); res.cookie("mp_csrf", token, { ...cookieBase, httpOnly: false, maxAge: 2 * 60 * 60 * 1000 }); res.json({ success: true, data: { csrfToken: token } }); }
 export async function register(req, res) {
  if (!env.publicRegistrationEnabled) throw httpError(403, "Public registration is disabled. Ask an administrator to create your account.");
- checkCredentials(req.body);
+ checkCredentials(req.body, ["name", "email", "password"]);
  const user = await createUser({ name: req.body.name, email: req.body.email, password: req.body.password, role: "Sales Representative" });
  res.status(201).json({ success: true, data: { user }, message: "Account created. Please log in." });
 }
 export async function loginUser(req, res) {
- if (!req.body || !validateEmail(req.body.email) || typeof req.body.password !== "string" || !req.body.password.length || req.body.password.length > 72) throw httpError(400, "Provide a valid email and password.");
+ if (!req.body || Object.keys(req.body).some(key => !["email", "password"].includes(key)) || !validateEmail(req.body.email) || typeof req.body.password !== "string" || !req.body.password.length || Buffer.byteLength(req.body.password, "utf8") > 72) throw httpError(400, "Provide a valid email and password.");
  const result = await login(req.body);
  setAuthCookies(res, result.token);
  res.json({ success: true, data: { user: result.user, expiresAt: result.expiresAt } });
@@ -34,7 +33,8 @@ export async function updateMe(req, res) {
 }
 export async function updateMyPassword(req, res) {
  const { currentPassword, newPassword } = req.body || {};
- if (typeof currentPassword !== "string" || !validatePassword(newPassword)) throw httpError(400, "Provide the current password and a new password of 12–72 characters.");
+ if (Object.keys(req.body || {}).some(key => !["currentPassword", "newPassword"].includes(key)) || typeof currentPassword !== "string" || !validatePassword(newPassword)) throw httpError(400, "Provide the current password and a new password of 12–72 bytes.");
+ const { changePassword } = await import("../services/authService.js");
  await changePassword(req.user, currentPassword, newPassword);
  clearAuthCookies(res);
  res.json({ success: true, message: "Password changed. Please log in again on all devices." });
@@ -46,7 +46,7 @@ export async function listUsers(req, res) {
  res.json({ success: true, data: { users: users.map(publicUser), page, limit, total } });
 }
 export async function adminCreateUser(req, res) {
- checkCredentials(req.body);
+ checkCredentials(req.body, ["name", "email", "password", "role"]);
  if (!ROLES.includes(req.body.role)) throw httpError(400, "A valid role is required.");
  const user = await createUser(req.body);
  res.status(201).json({ success: true, data: { user } });

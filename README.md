@@ -299,7 +299,8 @@ These are verification instructions, not evidence that runtime tests have alread
 - [architecture.md](./architecture.md) — overall architecture, module responsibilities, data flow, and proposed components.
 - [implementation.md](./implementation.md) — implementation standards, security rules, constraints, and testing/release guidance.
 - [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
-- [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.\n- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
+- [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
+- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap

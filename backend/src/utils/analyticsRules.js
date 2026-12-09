@@ -37,6 +37,6 @@ export function calculateDashboardMetrics({ companies = 0, contacts = null, lead
     activeCampaigns,
     convertedLeads,
     conversionRate: convertedLeads === null || lostLeads === null ? null : calculateConversionRate(convertedLeads, lostLeads),
-    estimatedOpenPipeline: Number(openPipeline || 0)
+    estimatedOpenPipeline: openPipeline === null ? null : Number(openPipeline || 0)
   };
 }

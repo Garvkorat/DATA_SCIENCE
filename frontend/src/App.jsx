@@ -12,6 +12,12 @@ import AdminUsersPage from "./pages/AdminUsersPage.jsx";
 import CompaniesPage from "./pages/CompaniesPage.jsx";
 import CompanyDetailsPage from "./pages/CompanyDetailsPage.jsx";
 import CompanyForm from "./components/companies/CompanyForm.jsx";
+import ContactsPage from "./pages/ContactsPage.jsx";
+import ContactDetailsPage from "./pages/ContactDetailsPage.jsx";
+import ContactForm from "./components/contacts/ContactForm.jsx";
+import LeadsPage from "./pages/LeadsPage.jsx";
+import LeadDetailsPage from "./pages/LeadDetailsPage.jsx";
+import LeadForm from "./components/leads/LeadForm.jsx";
 function HomePage() {
  const [health, setHealth] = useState({ loading: true, data: null, error: "" });
  useEffect(() => { getApiHealth().then(data => setHealth({ loading: false, data, error: "" })).catch(() => setHealth({ loading: false, data: null, error: "Cannot reach backend. Check API and MongoDB." })); }, []);
@@ -24,6 +30,10 @@ export default function App() {
   <Route element={<ProtectedRoute />}>
    <Route path="/dashboard" element={<DashboardPage />} /><Route path="/profile" element={<ProfilePage />} />
    <Route path="/companies" element={<CompaniesPage />} /><Route path="/companies/new" element={<CompanyForm />} /><Route path="/companies/:companyId" element={<CompanyDetailsPage />} /><Route path="/companies/:companyId/edit" element={<CompanyForm />} />
+   <Route element={<RoleGuard allowedRoles={["Admin","Sales Manager","Sales Representative"]} />}>
+    <Route path="/contacts" element={<ContactsPage />} /><Route path="/contacts/new" element={<ContactForm />} /><Route path="/contacts/:contactId" element={<ContactDetailsPage />} /><Route path="/contacts/:contactId/edit" element={<ContactForm />} />
+    <Route path="/leads" element={<LeadsPage />} /><Route path="/leads/new" element={<LeadForm />} /><Route path="/leads/:leadId" element={<LeadDetailsPage />} /><Route path="/leads/:leadId/edit" element={<LeadForm />} />
+   </Route>
    <Route element={<RoleGuard allowedRoles={["Admin"]} />}><Route path="/admin/users" element={<AdminUsersPage />} /></Route>
   </Route>
   <Route path="*" element={<main className="container"><h1>Page not found</h1><Link to="/">Go home</Link></main>} />

@@ -7,3 +7,4 @@ export async function fetchCampaignAudience(id, params = {}) { const { data } = 
 export async function refreshCampaignAudience(id) { const { data } = await apiClient.post(`/campaigns/${id}/audience/refresh`); return data.data; }
 export async function fetchCampaignPerformance(id) { const { data } = await apiClient.get(`/campaigns/${id}/performance`); return data.data.performance; }
 export async function archiveCampaign(id) { const { data } = await apiClient.delete(`/campaigns/${id}`); return data.data.campaign; }
+export async function fetchCampaignAttributionOptions(companyId) { const { data } = await apiClient.get("/campaigns/attribution-options", { params: { companyId } }); return data.data.campaigns; }

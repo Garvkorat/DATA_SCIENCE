@@ -15,8 +15,6 @@ import intentRoutes from "./routes/intentRoutes.js";
 import campaignRoutes from "./routes/campaignRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
-import taskRoutes from "./routes/taskRoutes.js";
-import notificationRoutes from "./routes/notificationRoutes.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 const app = express();

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { fetchActivities } from "../../services/activityService.js";
 
 const labels = {
@@ -39,6 +40,6 @@ export default function ActivityHistory({ companyId = "", compact = false }) {
     <td>{item.page}</td><td>+{item.points}</td><td>{new Date(item.createdAt).toLocaleString()}</td>
    </tr>)}</tbody>
   </table></div>
-  {compact && result.pagination?.total > result.activities.length && <p className="note">Showing the latest {result.activities.length} of {result.pagination.total} events. <a href="/activities">View all activity</a></p>}
+  {compact && result.pagination?.total > result.activities.length && <p className="note">Showing the latest {result.activities.length} of {result.pagination.total} events. <Link to="/activities">View all activity</Link></p>}
  </section>;
 }

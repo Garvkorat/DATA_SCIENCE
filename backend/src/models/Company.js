@@ -3,6 +3,18 @@ import mongoose from "mongoose";
 export const COMPANY_SIZES = ["Startup", "Small", "Medium", "Large", "Enterprise"];
 export const ACCOUNT_STATUSES = ["Prospect", "Active", "Customer", "Inactive", "Churned"];
 
+const intentBreakdownSchema = new mongoose.Schema({
+ activityCounts: { type: mongoose.Schema.Types.Mixed, default: {} },
+ activityPoints: { type: mongoose.Schema.Types.Mixed, default: {} },
+ totalActivities: { type: Number, min: 0, default: 0 },
+ uncappedScore: { type: Number, min: 0, default: 0 },
+ cappedScore: { type: Number, min: 0, max: 100, default: 0 },
+ verifiedActivityCount: { type: Number, min: 0, default: 0 },
+ verifiedScore: { type: Number, min: 0, max: 100, default: 0 },
+ simulatedActivityCount: { type: Number, min: 0, default: 0 },
+ calculatedAt: { type: Date, default: null }
+}, { _id: false });
+
 const companySchema = new mongoose.Schema({
  name: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
  website: { type: String, trim: true, maxlength: 253, default: "" },
@@ -14,6 +26,10 @@ const companySchema = new mongoose.Schema({
  accountStatus: { type: String, enum: ACCOUNT_STATUSES, default: "Prospect", index: true },
  // Updated only by trusted backend intent-scoring logic, never by company CRUD requests.
  intentScore: { type: Number, min: 0, max: 100, default: 0, required: true },
+ intentCategory: { type: String, enum: ["Low Intent", "Medium Intent", "High Intent"], default: "Low Intent", required: true },
+ intentScoreBreakdown: { type: intentBreakdownSchema, default: () => ({}) },
+ // Set only for a verified score crossing; reset if verified score falls below 70.
+ intentHighIntentSince: { type: Date, default: null },
  ownerUser: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
  teamId: { type: mongoose.Schema.Types.ObjectId, ref: "Team", default: null, index: true },
  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },

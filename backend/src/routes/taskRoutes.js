@@ -12,4 +12,5 @@ router.post("/", requireCsrf, validateTaskBody, c.create);
 router.get("/:taskId", validateTaskId, c.get);
 router.put("/:taskId", requireCsrf, validateTaskId, validateTaskBody, c.update);
 router.patch("/:taskId/status", requireCsrf, validateTaskId, validateTaskStatusBody, c.status);
+router.delete("/:taskId", requireCsrf, validateTaskId, c.archive);
 export default router;

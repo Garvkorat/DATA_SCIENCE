@@ -43,7 +43,7 @@ function normalizeWebsite(value = "") {
  if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname.includes(".") || parsed.username || parsed.password) {
   throw httpError(400, "Enter a valid website URL.");
  }
- return parsed.hostname.toLowerCase().replace(/^www\./, "") + parsed.pathname.replace(/\/$/, "") + parsed.search;
+ return parsed.host.toLowerCase().replace(/^www\./, "") + parsed.pathname.replace(/\/$/, "") + parsed.search;
 }
 
 function normalizePayload(payload) {
@@ -96,7 +96,7 @@ export async function createCompany(user, payload) {
  const ownership = await resolveOwner(user, ownerUserId);
  const company = await Company.create({
   ...normalizePayload(fields), ...ownership, createdBy: user._id, updatedBy: user._id,
-  // Intentionally ignore no client score: route validation rejects it before this service.
+  // The trusted server initializes every new company score; clients cannot submit it.
   intentScore: 0
  });
  return company;

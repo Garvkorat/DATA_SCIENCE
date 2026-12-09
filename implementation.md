@@ -606,3 +606,23 @@ The Phase 5 branch implements the Module 4 rules as follows:
 
 See [docs/activity-tracking.md](./docs/activity-tracking.md).
 
+
+
+## Phase 6 implementation update — Buying Intent Scoring
+
+The Phase 6 branch implements Module 5 with these controls:
+
+- The backend reuses the exact Phase 5 server event map: homepage 5, product 10, pricing 20, brochure 15, contact form 30, repeated visit 10.
+- The Intent Scoring Service aggregates stored Activity records by event type and association type. It recalculates the score from records; it never increments the previous Company score.
+- Points are derived from the fixed event map, not trusted from the Activity request or React. The final score is capped at 100 and classified using 0–39 Low, 40–69 Medium, 70–100 High.
+- Company stores category and a per-event count/points breakdown, total activities, uncapped and capped score, verified score, simulated activity count and calculation timestamp.
+- Automatic recalculation runs after a company-associated activity is persisted. Manual recalculation is available through `POST /api/intent/companies/:companyId/recalculate` and enforces authentication, CSRF and company record scope.
+- Unique Activity idempotency keys prevent retried ingestion requests from inserting another event. Since scoring is a fresh aggregation of Activity documents, rerunning the calculation does not count the same document again. A semantically repeated action with a different idempotency key is indistinguishable from a new action and will count separately.
+- Company `__v` compare-and-set updates protect against concurrent recalculation overwrites; the service retries a bounded number of times.
+- A minimal Notification model/service persists a single high-intent alert per verified high-intent episode using a unique deduplication key. The marker is reset when verified score falls below 70, allowing a later distinct crossing.
+
+**Association safety:** Phase 5's public tracker only creates simulated company associations. These records contribute to the demo score but cannot trigger sales notifications. Notification creation requires the verified subset to cross 70; a trusted verified attribution source is future work. Full notification history REST endpoints and Socket.IO delivery remain Module 8 work.
+
+**Verification status:** focused unit tests have been added for exact weights, the ABC example, 39/40 and 69/70 boundaries, cap, empty history, recalculation determinism, association breakdown and notification transition logic. Tests, MongoDB integration, concurrent-write checks, frontend build and Postman verification have not yet been run.
+
+See [docs/intent-scoring.md](./docs/intent-scoring.md).

@@ -13,4 +13,5 @@ router.get("/:campaignId/performance", validateCampaignId, controller.performanc
 router.post("/:campaignId/audience/refresh", authorize("Marketing Manager"), requireCsrf, validateCampaignId, controller.refresh);
 router.get("/:campaignId", validateCampaignId, controller.get);
 router.put("/:campaignId", authorize("Marketing Manager"), requireCsrf, validateCampaignId, validateCampaignBody, controller.update);
+router.delete("/:campaignId", authorize("Marketing Manager"), requireCsrf, validateCampaignId, controller.archive);
 export default router;

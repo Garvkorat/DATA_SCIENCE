@@ -1,5 +1,5 @@
 process.env.MONGODB_URI ||= "mongodb://127.0.0.1:27017/marketpulse-test";
-process.env.JWT_SECRET ||= "test_only_secret_value_which_is_long_enough_123456789";
+process.env.JWT_SECRET = "test_only_secret_value_which_is_long_enough_123456789";
 process.env.CLIENT_ORIGIN ||= "http://localhost:5173";
 import test from "node:test";
 import assert from "node:assert/strict";

@@ -25,9 +25,6 @@ const leadSchema = new mongoose.Schema({
  campaign: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", default: null, index: true },
  campaignAccount: { type: mongoose.Schema.Types.ObjectId, ref: "CampaignAccount", default: null },
  campaignAttributionType: { type: String, enum: ["manual", "simulated", null], default: null },
- campaign: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", default: null, index: true },
- campaignAccount: { type: mongoose.Schema.Types.ObjectId, ref: "CampaignAccount", default: null },
- campaignAttributionType: { type: String, enum: ["manual", "simulated", null], default: null },
  stageHistory: { type: [stageEntrySchema], default: [] },
  isArchived: { type: Boolean, default: false, index: true },
  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
@@ -36,6 +33,5 @@ const leadSchema = new mongoose.Schema({
 leadSchema.index({ assignedTo: 1, status: 1, isArchived: 1, updatedAt: -1 });
 leadSchema.index({ teamId: 1, status: 1, isArchived: 1, updatedAt: -1 });
 leadSchema.index({ company: 1, status: 1, isArchived: 1 });
-leadSchema.index({ campaign: 1, status: 1, isArchived: 1 });
 leadSchema.index({ campaign: 1, status: 1, isArchived: 1 });
 export default mongoose.model("Lead", leadSchema);

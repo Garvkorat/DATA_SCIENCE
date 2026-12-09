@@ -20,3 +20,8 @@ export async function archiveCompany(id) {
  const { data } = await apiClient.delete(`/companies/${id}`);
  return data.data.company;
 }
+
+export async function restoreCompany(id) {
+ const { data } = await apiClient.post(`/companies/${id}/restore`);
+ return data.data.company;
+}

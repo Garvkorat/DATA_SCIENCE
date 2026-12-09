@@ -1199,3 +1199,20 @@ The initial authentication implementation is documented in [docs/authentication.
 The backend includes User and AuthSession models, bcrypt hashing, login/register/logout/current-user/profile/password routes, JWT/session middleware, role middleware, Admin user-management routes, and a first-Admin bootstrap script. Public registration is disabled by default and, when enabled, can create only Sales Representative users. Admin creation is the only API path that accepts role assignment.
 
 **Scope boundary:** Module 1 enforces own-profile access and Admin-only user administration. Sales Manager team-record, Sales Representative assigned-lead, and Marketing Manager campaign record scopes must be applied inside the corresponding future module services; those business collections do not exist in this phase. Do not treat React route guards as security enforcement.
+
+
+## Phase 5 implementation update — Website Activity and Visitor Tracking
+
+Implemented on the Phase 5 feature branch:
+
+- Added the Mongoose Activity model and Activities collection with company, pseudonymous visitor/session IDs, event type, page, server-calculated points, unique idempotency key, association type, event timestamp, and indexes.
+- Added public `POST /api/activities` with strict event/page/timestamp/ID validation and a 60-request-per-15-minute IP rate limit.
+- Added a server-owned event map with the exact six architecture weights. The browser cannot submit `points`, `intentScore`, or the server-only `repeated_visit` event.
+- Added duplicate-event protection through a unique idempotency key. A return visit is inferred only when the same pseudonymous visitor ID appears in a different session; the server adds one deterministic, idempotent `repeated_visit` event per new session.
+- Added authenticated `GET /api/activities`, scoped to Admin, Sales Manager team companies, or Sales Representative-owned companies. Marketing Manager activity history is denied by default.
+- Added the public `/demo` website, browser visitor/session ID generation, brochure/contact demo actions, activity history page, and company activity timeline.
+- Optional company association is checked against an active Company but is explicitly stored as `simulated`. It is not verified visitor identity.
+
+**Scope boundary:** Phase 5 records server-calculated point snapshots in Activities for the next Buying Intent Scoring module. It does not yet update `Company.intentScore`. A browser session ID and IP address are not proof of a person's or company's identity.
+
+See [docs/activity-tracking.md](./docs/activity-tracking.md) for the schema, request/response examples, lifecycle, permissions, Postman plan, security notes, and verification steps.

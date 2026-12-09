@@ -23,6 +23,6 @@ export default function CompanyDetailsPage() {
    ["Location", company.location || "—"], ["Employees", company.employeeCount ?? "—"], ["Annual revenue", company.annualRevenue ?? "—"], ["Company size", company.companySize], ["Account status", company.accountStatus], ["Intent score", `${company.intentScore}/100`], ["Owner", company.ownerUser?.name || "Unassigned"], ["Team", company.teamId ? "Assigned team" : "No team"]
   ].map(([label, value]) => <article className="detail-card" key={label}><small>{label}</small><strong>{value}</strong></article>)}</section>
   {company.isArchived && <p className="note">This company is archived.</p>}
-  <ActivityTimeline />
+  <ActivityTimeline companyId={company._id} />
  </main>;
 }

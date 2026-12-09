@@ -72,3 +72,13 @@ function validateQuery(req, _res, next) {
  } catch (error) { next(error); }
 }
 export { validateBody as validateCampaignBody, validateId as validateCampaignId, validateQuery as validateCampaignQuery };
+
+export function validateAttributionQuery(req, _res, next) {
+ try {
+  const extra = Object.keys(req.query).find(key => key !== "companyId");
+  if (extra) throw httpError(400, "Unsupported query parameter: " + extra + ".");
+  if (typeof req.query.companyId !== "string" || !mongoose.isValidObjectId(req.query.companyId)) throw httpError(400, "A valid companyId is required.");
+  req.validatedQuery = { companyId: req.query.companyId };
+  next();
+ } catch (error) { next(error); }
+}

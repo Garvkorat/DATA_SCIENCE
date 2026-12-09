@@ -4,7 +4,7 @@
 
 MarketPulse is a proposed MERN-stack B2B sales and marketing intelligence platform. It is designed to help sales and marketing teams organize target companies, manage contacts and leads, track website engagement, calculate buying intent, run campaigns, and monitor performance.
 
-The repository includes the Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, and Phase 4 contact/lead management on the Phase 4 feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
+The repository includes the Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and the Phase 5 website activity tracker on its Phase 5 feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
 
 ## Table of contents
 
@@ -300,7 +300,7 @@ These are verification instructions, not evidence that runtime tests have alread
 - [implementation.md](./implementation.md) — implementation standards, security rules, constraints, and testing/release guidance.
 - [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
 - [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
-- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
+- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.\n- [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -326,11 +326,11 @@ These are verification instructions, not evidence that runtime tests have alread
 
 ## Project status
 
-**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, and Phase 4 contact/lead management (Phase 4 is currently on its feature branch).
+**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and Phase 5 website activity tracking (Phase 5 is on its feature branch).
 
 **Not yet verified in a local runtime:** backend test suite, MongoDB integration, frontend production build, browser workflows, Postman role-isolation cases, and deployment configuration. Do not treat the feature as release-ready until these checks pass.
 
-The remaining modules—website activity, intent scoring, campaigns, analytics, tasks and notifications—are planned work.
+The remaining modules—buying intent scoring, campaigns, analytics, tasks and notifications—are planned work.
 
 ---
 
@@ -350,3 +350,4 @@ Highlights:
 - React authentication context, protected routes, profile/password screens, and Admin user management UI.
 
 **Verification status:** source code and focused unit tests have been added, but local MongoDB integration, frontend build, Postman negative cases, and browser checks remain to be run. Team/assigned-record permissions for later business modules must be enforced in those modules' database queries.
+\n\n## Phase 5 — Website Activity and Visitor Tracking\n\nThe Phase 5 feature branch adds a public, rate-limited `POST /api/activities` ingestion endpoint, server-owned event weights, unique idempotency keys, pseudonymous visitor/session tracking, simulated optional company association, protected activity history, and a public `/demo` website. The company details page can display its activity timeline. See [docs/activity-tracking.md](./docs/activity-tracking.md).\n\n**Important scope boundary:** activity records store backend-calculated point snapshots for the future intent engine. This phase does not update `Company.intentScore` and does not claim to identify real visitors or companies.\n

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { COMPANY_SIZES, ACCOUNT_STATUSES } from "../src/models/Company.js";
+import mongoose from "mongoose";
+import Company, { COMPANY_SIZES, ACCOUNT_STATUSES } from "../src/models/Company.js";
 import { validateCompanyBody, validateCompanyQuery } from "../src/middleware/validateCompany.js";
 import { buildCompanyListFilter } from "../src/services/companyService.js";
 
@@ -55,4 +56,15 @@ test("Sales Representative filters are constrained to owned company records", ()
  const filter = buildCompanyListFilter({ role: "Sales Representative", _id: "rep-1" }, {});
  assert.equal(filter.ownerUser, "rep-1");
  assert.equal(filter.isArchived, false);
+});
+
+test("Mongoose schema applies defaults and rejects invalid numeric ranges", () => {
+ const owner = new mongoose.Types.ObjectId();
+ const valid = new Company({ name: "ABC Jewellery Ltd.", ownerUser: owner, createdBy: owner, updatedBy: owner });
+ assert.equal(valid.validateSync(), undefined);
+ assert.equal(valid.intentScore, 0);
+ const invalid = new Company({ name: "ABC Ltd", ownerUser: owner, createdBy: owner, updatedBy: owner, employeeCount: 2.5, intentScore: 101 });
+ const errors = invalid.validateSync().errors;
+ assert.ok(errors.employeeCount);
+ assert.ok(errors.intentScore);
 });

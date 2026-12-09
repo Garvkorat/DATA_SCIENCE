@@ -666,7 +666,7 @@ See [docs/campaign-management.md](./docs/campaign-management.md).
 
 ## Phase 8 implementation update — Task Management & Notifications
 
-The Phase 8 feature branch adds:
+Phase 8 (merged into `main` via PR #15) adds:
 - Task and expanded Notification Mongoose models, including user/CRM references, audit fields, indexes and a unique notification dedupe key.
 - Task APIs for listing, reading, creating, updating, assigning, status changes and soft archival.
 - Server-side Company/Lead scope validation and active Sales Representative assignment checks.

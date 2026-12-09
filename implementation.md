@@ -231,13 +231,25 @@ Use the collections described in `architecture.md`:
 
 ### 8.2 Company and account management
 
-**MUST:** company create/read/update/list operations, validated fields, search, filters, sorting, pagination, and role/team visibility.
+**MUST:** company create/read/update/list operations, validated fields, search, filters, allowlisted sorting, bounded server-side pagination, and role/team visibility.
 
 Core company fields include name, website, industry, location, employee count, annual revenue, company size, account status, and intent score.
 
 **SHOULD:** archive companies rather than permanently deleting accounts that are referenced by historical activity or campaigns.
 
-**MUST NOT:** accept unbounded list queries, trust client-provided intent scores, or expose records outside the caller's scope.
+**MUST NOT:** accept unbounded list queries, trust client-provided intent scores or owner/team IDs, accept arbitrary MongoDB query objects, or expose records outside the caller's scope.
+
+Phase 3 access policy:
+- Admin: all companies and all company operations.
+- Sales Manager: read/manage companies in the authenticated manager's team; may assign an account only to an active Sales Representative in that same team.
+- Sales Representative: read/manage only companies where the authenticated user is the owner; newly created records are owned by that user.
+- Marketing Manager: read active company accounts for campaign audience selection; no company create/update/archive operations.
+
+The Company record uses server-managed `ownerUser`, `teamId`, `createdBy`, `updatedBy`, `isArchived`, `archivedAt`, and `archivedBy`. The company CRUD API rejects client-supplied `intentScore` and initializes new records to 0. The future Intent Scoring service is responsible for trusted score updates.
+
+Phase 3 uses company-size values Startup/Small/Medium/Large/Enterprise and account-status values Prospect/Active/Customer/Inactive/Churned. These enum values are implementation choices because the original architecture lists the fields but does not specify exact enum members.
+
+**Acceptance checks:** test each role's list and record-ID scope; reject forged owner/team/score fields; verify search/filter/sort/page limits; archive and restore records without deleting them; and preserve history for later company relationships.
 
 ### 8.3 Contact and lead management
 

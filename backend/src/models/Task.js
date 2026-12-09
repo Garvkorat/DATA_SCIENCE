@@ -20,4 +20,5 @@ const taskSchema = new mongoose.Schema({
 }, { timestamps: true, optimisticConcurrency: true });
 taskSchema.index({ assignedTo: 1, status: 1, dueAt: 1, isArchived: 1 });
 taskSchema.index({ teamId: 1, status: 1, dueAt: 1, isArchived: 1 });
+taskSchema.index({ isArchived: 1, status: 1, dueAt: 1 });
 export default mongoose.model("Task", taskSchema);

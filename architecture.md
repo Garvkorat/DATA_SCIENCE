@@ -933,6 +933,21 @@ flowchart TD
 10. The representative updates the lead through Contacted, Qualified, Proposal, Negotiation, and finally Converted or Lost.
 11. Analytics shows company, lead, campaign, and team metrics.
 
+
+### Phase 8 implementation decisions
+
+- Tasks are scoped by assignee: Admin sees all, Sales Manager sees their team's assigned tasks, and Sales Representative sees only their own. Marketing Manager has no task-management access.
+- Tasks must reference a visible company or lead. If both are supplied, the lead must belong to the company. Assignees must be active Sales Representatives; Managers can assign within their team and Representatives can assign only to themselves.
+- Stored task statuses are Pending, In Progress, and Completed. Overdue is derived from dueAt and incomplete status, never stored as a writable status.
+- Notifications are persisted before realtime delivery. A unique dedupeKey prevents repeat records; REST history and unread count recover missed notifications for offline users.
+- Socket connections validate the existing HTTP-only access cookie, JWT and active AuthSession. Connections join only their authenticated user's room. Socket events contain notification ID/type/time; the client fetches private notification details through recipient-scoped REST APIs.
+- Due-soon reminders are scanned every 60 seconds for tasks due within 24 hours. A task ID + dueAt dedupe key prevents repeated reminders.
+- Lead assignment, lead status changes, task assignment and verified high-intent transitions create persistent notifications. Campaign-target notification type is supported, but automatic triggering awaits a campaign target definition.
+
+See [docs/task-notifications.md](./docs/task-notifications.md) for schemas, APIs, role rules, event flow, Socket.IO authentication, and test guidance.
+
+---
+
 ## 7. Database architecture — where is information stored?
 
 MongoDB stores data in collections. A collection is similar to a table in a relational database, although MongoDB stores documents.

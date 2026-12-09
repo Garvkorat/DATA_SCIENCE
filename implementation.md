@@ -662,3 +662,22 @@ The Phase 7 branch implements Module 6:
 **Verification status:** focused tests cover targeting filters, conversion-rate math, request validation, date boundaries, client-provided company ID rejection, and membership index integrity. Tests, MongoDB integration, API authorization, frontend build, and browser/Postman verification have not been run in this environment. Treat the implementation as pending local verification.
 
 See [docs/campaign-management.md](./docs/campaign-management.md).
+
+
+## Phase 8 implementation update — Task Management & Notifications
+
+The Phase 8 feature branch adds:
+- Task and expanded Notification Mongoose models, including user/CRM references, audit fields, indexes and a unique notification dedupe key.
+- Task APIs for listing, reading, creating, updating, assigning, status changes and soft archival.
+- Server-side Company/Lead scope validation and active Sales Representative assignment checks.
+- Role-based visibility: Admin all, Sales Manager team, Sales Representative assigned tasks; Marketing Manager denied.
+- Derived Overdue state; only Pending, In Progress and Completed are persisted.
+- Persistent notifications for lead assignment, lead status changes, task assignment, due-soon reminders and verified high-intent transitions.
+- Socket.IO server using the existing HTTP-only JWT cookie and active MongoDB AuthSession; per-user rooms, session revocation handling and minimal socket payloads.
+- REST notification history, unread count, mark-read and mark-all-read endpoints.
+- React task form/list, NotificationBell, notification list/history and unread badge.
+- A 24-hour due-soon scanner running every 60 seconds with unique-key deduplication.
+
+**Verification status:** focused tests have been added. Backend tests, MongoDB integration, socket browser testing, frontend build and end-to-end assignment/offline recovery checks have not been executed in this environment. Treat the branch as pending local verification.
+
+See [docs/task-notifications.md](./docs/task-notifications.md).

@@ -5,6 +5,7 @@ import { createUser, login, revokeSession, changePassword, updateProfile, public
 import User, { ROLES } from "../models/User.js";
 import AuthSession from "../models/AuthSession.js";
 import { validateEmail, validatePassword } from "../middleware/validate.js";
+import { disconnectUserSession, disconnectUserSockets } from "../config/socket.js";
 const cookieBase = { httpOnly: true, secure: env.nodeEnv === "production", sameSite: "strict", path: "/" };
 function setAuthCookies(res, token) { res.cookie("mp_access", token, { ...cookieBase, maxAge: env.jwtExpiresInMs }); }
 function clearAuthCookies(res) { res.clearCookie("mp_access", cookieBase); res.clearCookie("mp_csrf", { ...cookieBase, httpOnly: false }); }
@@ -24,7 +25,7 @@ export async function loginUser(req, res) {
  setAuthCookies(res, result.token);
  res.json({ success: true, data: { user: result.user, expiresAt: result.expiresAt } });
 }
-export async function logout(req, res) { await revokeSession(req.session); clearAuthCookies(res); res.json({ success: true, message: "Logged out successfully." }); }
+export async function logout(req, res) { await revokeSession(req.session); disconnectUserSession(req.session._id); clearAuthCookies(res); res.json({ success: true, message: "Logged out successfully." }); }
 export function getMe(req, res) { res.json({ success: true, data: { user: publicUser(req.user) } }); }
 export async function updateMe(req, res) {
  if (!req.body || Object.keys(req.body).some(key => !["name", "email"].includes(key)) || typeof req.body.name !== "string" || req.body.name.trim().length < 2 || req.body.name.trim().length > 80 || !validateEmail(req.body.email)) throw httpError(400, "Only a valid name and email can be updated.");
@@ -35,6 +36,7 @@ export async function updateMyPassword(req, res) {
  const { currentPassword, newPassword } = req.body || {};
  if (Object.keys(req.body || {}).some(key => !["currentPassword", "newPassword"].includes(key)) || typeof currentPassword !== "string" || !validatePassword(newPassword)) throw httpError(400, "Provide the current password and a new password of 12–72 bytes.");
  await changePassword(req.user, currentPassword, newPassword);
+ disconnectUserSockets(req.user._id);
  clearAuthCookies(res);
  res.json({ success: true, message: "Password changed. Please log in again on all devices." });
 }
@@ -63,6 +65,6 @@ export async function adminUpdateUser(req, res) {
  if (role !== undefined) target.role = role;
  if (isActive !== undefined) target.isActive = isActive;
  await target.save();
- if (!target.isActive || role !== undefined) await AuthSession.updateMany({ user: target._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
+ if (!target.isActive || role !== undefined) { await AuthSession.updateMany({ user: target._id, revokedAt: null }, { $set: { revokedAt: new Date() } }); disconnectUserSockets(target._id); }
  res.json({ success: true, data: { user: publicUser(target) } });
 }

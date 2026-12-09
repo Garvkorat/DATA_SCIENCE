@@ -23,9 +23,9 @@ import ActivitiesPage from "./pages/ActivitiesPage.jsx";
 import CampaignsPage from "./pages/CampaignsPage.jsx";
 import CampaignForm from "./pages/CampaignForm.jsx";
 import CampaignDetailsPage from "./pages/CampaignDetailsPage.jsx";
-import CampaignsPage from "./pages/CampaignsPage.jsx";
-import CampaignForm from "./pages/CampaignForm.jsx";
-import CampaignDetailsPage from "./pages/CampaignDetailsPage.jsx";
+import TasksPage from "./pages/TasksPage.jsx";
+import TaskDetailsPage from "./pages/TaskDetailsPage.jsx";
+import NotificationsPage from "./pages/NotificationsPage.jsx";
 
 function HomePage() {
  const [health, setHealth] = useState({ loading: true, data: null, error: "" });
@@ -38,12 +38,12 @@ export default function App() {
   <Route path="/" element={<HomePage />} /><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /><Route path="/forbidden" element={<ForbiddenPage />} />
   <Route path="/demo" element={<DemoWebsite />} />
   <Route element={<ProtectedRoute />}>
-   <Route path="/dashboard" element={<DashboardPage />} /><Route path="/profile" element={<ProfilePage />} />
+   <Route path="/dashboard" element={<DashboardPage />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/notifications" element={<NotificationsPage />} />
    <Route path="/companies" element={<CompaniesPage />} /><Route path="/companies/new" element={<CompanyForm />} /><Route path="/companies/:companyId" element={<CompanyDetailsPage />} /><Route path="/companies/:companyId/edit" element={<CompanyForm />} />
    <Route element={<RoleGuard allowedRoles={["Admin", "Sales Manager", "Sales Representative"]} />}>
     <Route path="/contacts" element={<ContactsPage />} /><Route path="/contacts/new" element={<ContactForm />} /><Route path="/contacts/:contactId" element={<ContactDetailsPage />} /><Route path="/contacts/:contactId/edit" element={<ContactForm />} />
     <Route path="/leads" element={<LeadsPage />} /><Route path="/leads/new" element={<LeadForm />} /><Route path="/leads/:leadId" element={<LeadDetailsPage />} /><Route path="/leads/:leadId/edit" element={<LeadForm />} />
-    <Route path="/activities" element={<ActivitiesPage />} />
+    <Route path="/activities" element={<ActivitiesPage />} /><Route path="/tasks" element={<TasksPage />} /><Route path="/tasks/:taskId" element={<TaskDetailsPage />} />
    </Route>
    <Route element={<RoleGuard allowedRoles={["Admin", "Marketing Manager"]} />}><Route path="/campaigns" element={<CampaignsPage />} /><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage />} /><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route></Route>
    

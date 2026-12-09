@@ -1,0 +1,12 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/authenticate.js";
+import { requireCsrf } from "../middleware/csrf.js";
+import { validateNotificationId, validateNotificationQuery } from "../middleware/validateNotification.js";
+import * as c from "../controllers/notificationController.js";
+const router=Router();
+router.use(authenticate);
+router.get("/unread-count",c.unreadCount);
+router.get("/",validateNotificationQuery,c.list);
+router.patch("/read-all",requireCsrf,c.markAllRead);
+router.patch("/:notificationId/read",requireCsrf,validateNotificationId,c.markRead);
+export default router;

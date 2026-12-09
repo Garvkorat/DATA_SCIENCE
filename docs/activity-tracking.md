@@ -77,8 +77,7 @@ Example request:
   "sessionId": "session_demo_123456789",
   "eventType": "pricing_page_visit",
   "page": "pricing",
-  "idempotencyKey": "a9f2d72c-7f38-4c2d-9b2e-5c91e6f71f31",
-  "occurredAt": "2026-12-09T08:30:00.000Z"
+  "idempotencyKey": "a9f2d72c-7f38-4c2d-9b2e-5c91e6f71f31"
 }
 ```
 

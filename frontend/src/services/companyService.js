@@ -1,0 +1,22 @@
+import apiClient from "./apiClient.js";
+
+export async function fetchCompanies(params = {}) {
+ const { data } = await apiClient.get("/companies", { params });
+ return data.data;
+}
+export async function fetchCompany(id) {
+ const { data } = await apiClient.get(`/companies/${id}`);
+ return data.data.company;
+}
+export async function createCompany(payload) {
+ const { data } = await apiClient.post("/companies", payload);
+ return data.data.company;
+}
+export async function updateCompany(id, payload) {
+ const { data } = await apiClient.put(`/companies/${id}`, payload);
+ return data.data.company;
+}
+export async function archiveCompany(id) {
+ const { data } = await apiClient.delete(`/companies/${id}`);
+ return data.data.company;
+}

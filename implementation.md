@@ -626,3 +626,39 @@ The Phase 6 branch implements Module 5 with these controls:
 **Verification status:** focused unit tests have been added for exact weights, the ABC example, 39/40 and 69/70 boundaries, cap, empty history, recalculation determinism, association breakdown and notification transition logic. Tests, MongoDB integration, concurrent-write checks, frontend build and Postman verification have not yet been run.
 
 See [docs/intent-scoring.md](./docs/intent-scoring.md).
+
+
+## Phase 7 implementation update — Marketing Campaign Management
+
+The Phase 7 branch implements Module 6:
+- Campaign and CampaignAccounts Mongoose models with a unique campaign/company membership index.
+- Marketing Manager-only create/update/audience refresh operations; Admin read access; sales roles denied.
+- Strict campaign and target-criteria validation, including date ordering, score bounds, enums, array values, and rejection of client-provided membership/company IDs.
+- Backend targeting filters for non-archived companies by industry, location, minimum intent score, company size, and account status.
+- Audience sync upserts current eligible companies and marks no-longer-eligible membership rows Removed without deleting history.
+- Campaign CRUD/read, audience, refresh, and performance REST endpoints.
+- Explicit lead attribution requires active membership and an Active campaign inside its date window. Attribution is saved by the backend and cannot be edited on a lead update.
+- Performance denominator and conversion definitions are documented; results do not claim email/ad engagement or causal lift.
+- React campaign list, form, details, audience and performance pages.
+
+**Verification status:** focused pure-logic tests have been added for target filters and conversion-rate math. The implementation has not been run against MongoDB, API integration tests, frontend build, or browser/Postman verification in this environment. Do not treat the feature as production verified.
+
+See [docs/campaign-management.md](./docs/campaign-management.md).
+
+
+## Phase 7 implementation update — Marketing Campaign Management
+
+The Phase 7 branch implements Module 6:
+- Campaign and CampaignAccounts Mongoose models with a unique campaign/company membership index.
+- Marketing Manager-only create/update/audience refresh operations; Admin read access; sales roles denied.
+- Strict campaign and target-criteria validation, including date ordering, score bounds, enums, array values, and rejection of client-provided membership/company IDs.
+- Backend targeting filters for non-archived companies by industry, location, minimum intent score, company size, and account status.
+- Audience sync upserts current eligible companies and marks no-longer-eligible membership rows Removed without deleting history.
+- Campaign read/create/update, audience, refresh, and performance REST endpoints.
+- Explicit lead attribution requires active membership and an Active campaign inside its date window. Attribution is saved by the backend and cannot be edited on a lead update.
+- Performance denominator and conversion definitions are documented; results do not claim email/ad engagement or causal lift.
+- React campaign list, form, details, audience and performance pages.
+
+**Verification status:** focused tests cover targeting filters, conversion-rate math, request validation, date boundaries, client-provided company ID rejection, and membership index integrity. Tests, MongoDB integration, API authorization, frontend build, and browser/Postman verification have not been run in this environment. Treat the implementation as pending local verification.
+
+See [docs/campaign-management.md](./docs/campaign-management.md).

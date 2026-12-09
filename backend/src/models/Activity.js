@@ -10,7 +10,7 @@ const activitySchema = new mongoose.Schema({
  // Snapshot from the server-owned event map. Never accepted from the browser.
  points: { type: Number, required: true, min: 0, max: 30 },
  idempotencyKey: { type: String, required: true, minlength: 16, maxlength: 100, unique: true },
- associationType: { type: String, enum: ["none", "simulated"], default: "none", required: true },
+ associationType: { type: String, enum: ["none", "simulated", "verified"], default: "none", required: true },
  eventAt: { type: Date, required: true, default: Date.now }
 }, { timestamps: true, versionKey: false });
 

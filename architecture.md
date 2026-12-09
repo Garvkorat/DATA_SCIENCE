@@ -1216,3 +1216,22 @@ Implemented on the Phase 5 feature branch:
 **Scope boundary:** Phase 5 records server-calculated point snapshots in Activities for the next Buying Intent Scoring module. It does not yet update `Company.intentScore`. A browser session ID and IP address are not proof of a person's or company's identity.
 
 See [docs/activity-tracking.md](./docs/activity-tracking.md) for the schema, request/response examples, lifecycle, permissions, Postman plan, security notes, and verification steps.
+
+
+## Phase 6 implementation update — Buying Intent Scoring Engine
+
+Implemented on the Phase 6 feature branch:
+
+- Added a backend scoring utility using the exact Module 5 event weights and Low/Medium/High boundaries. The final score is capped at 100.
+- Added an Intent Scoring Service that aggregates saved Activities by event type and association type, derives points from the server-owned Phase 5 map, and stores an explainable breakdown on Company.
+- Company now stores `intentScore`, `intentCategory`, per-event activity counts/points, total activity count, uncapped/capped score, verified/simulated activity counts, verified score, and calculation time.
+- Activity ingestion triggers company score recalculation after the Activity is saved. Repeated requests with the same idempotency key do not create a second Activity; recalculation reads stored records rather than incrementing a previous score.
+- Added optimistic version-checked Company updates with bounded retry to prevent concurrent recalculations overwriting newer snapshots.
+- Added scoped manual recalculation at `POST /api/intent/companies/:companyId/recalculate`; it requires authentication, CSRF, and Admin/Sales Manager/Sales Representative access to the company.
+- Added a minimal durable Notification model/service with a unique deduplication key for high-intent episodes. Full notification APIs and Socket.IO delivery remain in Module 8.
+
+**Association safety:** all Phase 5 browser-to-company links are simulated and may affect the displayed demo score, but they are not proof of buyer identity. A sales notification is created only when the verified-activity subset crosses from below 70 to at least 70. Public activity ingestion cannot set the verified association type. No verified attribution source is implemented yet, so the public demo cannot generate a real sales notification.
+
+**Scope boundary:** this is a deterministic rules-based score, not machine learning. It does not claim to predict purchases or guarantee buyer intent.
+
+See [docs/intent-scoring.md](./docs/intent-scoring.md) for formulas, schema fields, API, idempotency, notification conditions, examples, Postman checks, and verification status.

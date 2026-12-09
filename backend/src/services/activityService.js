@@ -4,6 +4,7 @@ import Company from "../models/Company.js";
 import { httpError } from "../utils/httpError.js";
 import { ACTIVITY_POINTS } from "../utils/activityRules.js";
 import { buildCompanyScope } from "./companyService.js";
+import { recalculateCompanyIntentScore } from "./intentScoringService.js";
 
 function canViewActivities(user) {
  if (!["Admin", "Sales Manager", "Sales Representative"].includes(user.role)) throw httpError(403, "You do not have access to website activity history.");
@@ -41,7 +42,10 @@ async function saveOnce(payload) {
 
 export async function recordActivity(input) {
  const existing = await Activity.findOne({ idempotencyKey: input.idempotencyKey }).lean();
- if (existing) return { activity: existing, duplicate: true, repeatedVisitRecorded: false };
+ if (existing) {
+  if (existing.company) await recalculateCompanyIntentScore(existing.company);
+  return { activity: existing, duplicate: true, repeatedVisitRecorded: false };
+ }
 
  const linked = await resolveCompany(input.companyId);
  const priorSession = await Activity.exists({
@@ -72,6 +76,7 @@ export async function recordActivity(input) {
   });
   repeatedVisitRecorded = !repeated.duplicate;
  }
+ if (saved.activity.company) await recalculateCompanyIntentScore(saved.activity.company);
  return { activity: saved.activity, duplicate: saved.duplicate, repeatedVisitRecorded };
 }
 

@@ -30,3 +30,8 @@ export async function fetchAssignableOwners() {
  const { data } = await apiClient.get("/companies/owners");
  return data.data.owners;
 }
+
+export async function recalculateCompanyIntentScore(id) {
+ const { data } = await apiClient.post(`/intent/companies/${id}/recalculate`);
+ return data.data.intent;
+}

@@ -300,7 +300,8 @@ These are verification instructions, not evidence that runtime tests have alread
 - [implementation.md](./implementation.md) — implementation standards, security rules, constraints, and testing/release guidance.
 - [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
 - [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
-- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.\n- [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.
+- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
+- [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -350,4 +351,10 @@ Highlights:
 - React authentication context, protected routes, profile/password screens, and Admin user management UI.
 
 **Verification status:** source code and focused unit tests have been added, but local MongoDB integration, frontend build, Postman negative cases, and browser checks remain to be run. Team/assigned-record permissions for later business modules must be enforced in those modules' database queries.
-\n\n## Phase 5 — Website Activity and Visitor Tracking\n\nThe Phase 5 feature branch adds a public, rate-limited `POST /api/activities` ingestion endpoint, server-owned event weights, unique idempotency keys, pseudonymous visitor/session tracking, simulated optional company association, protected activity history, and a public `/demo` website. The company details page can display its activity timeline. See [docs/activity-tracking.md](./docs/activity-tracking.md).\n\n**Important scope boundary:** activity records store backend-calculated point snapshots for the future intent engine. This phase does not update `Company.intentScore` and does not claim to identify real visitors or companies.\n
+
+
+## Phase 5 — Website Activity and Visitor Tracking
+
+The Phase 5 feature branch adds a public, rate-limited `POST /api/activities` ingestion endpoint, server-owned event weights, unique idempotency keys, pseudonymous visitor/session tracking, simulated optional company association, protected activity history, and a public `/demo` website. The company details page can display its activity timeline. See [docs/activity-tracking.md](./docs/activity-tracking.md).
+
+**Important scope boundary:** activity records store backend-calculated point snapshots for the future intent engine. This phase does not update `Company.intentScore` and does not claim to identify real visitors or companies.

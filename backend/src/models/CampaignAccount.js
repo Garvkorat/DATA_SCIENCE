@@ -4,6 +4,7 @@ const campaignAccountSchema = new mongoose.Schema({
  company: { type: mongoose.Schema.Types.ObjectId, ref: "Company", required: true, index: true },
  status: { type: String, enum: ["Active", "Removed"], default: "Active", required: true, index: true },
  selectedIntentScore: { type: Number, min: 0, max: 100, required: true },
+ includesSimulatedIntentSignals: { type: Boolean, default: false },
  selectedAt: { type: Date, default: Date.now, required: true },
  removedAt: { type: Date, default: null }
 }, { timestamps: true });

@@ -67,7 +67,7 @@ async function accessibleTask(user, taskId) {
 async function sendAssignmentNotification(task, actor) {
  try {
   await createNotification({
-   recipient: task.assignedTo, task: task._id, company: task.company, lead: task.lead,
+   recipient: task.assignedTo, actor, task: task._id, company: task.company, lead: task.lead,
    type: "task_assigned", title: "A task was assigned to you",
    message: "You have been assigned a new follow-up task.",
    dedupeKey: `task-assigned:${task._id}:${task.assignedTo}:${task.assignedAt.getTime()}`,

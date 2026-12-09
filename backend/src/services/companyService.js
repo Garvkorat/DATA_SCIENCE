@@ -71,6 +71,16 @@ function assertCanManage(user) {
  if (!["Admin", "Sales Manager", "Sales Representative"].includes(user.role)) throw httpError(403, "You have read-only access to company accounts.");
 }
 
+export async function listAssignableOwners(user) {
+ if (!["Admin", "Sales Manager"].includes(user.role)) throw httpError(403, "You cannot view assignable company owners.");
+ const filter = { role: "Sales Representative", isActive: true };
+ if (user.role === "Sales Manager") {
+  if (!user.teamId) return [];
+  filter.teamId = user.teamId;
+ }
+ return User.find(filter).select("name email teamId").sort({ name: 1 }).limit(200).lean();
+}
+
 export async function listCompanies(user, query) {
  const page = Number(query.page || 1), limit = Number(query.limit || 20);
  const sortBy = query.sortBy || "updatedAt", direction = query.sortOrder === "asc" ? 1 : -1;

@@ -57,11 +57,11 @@ A scoped Contact aggregation applies the existing contact scope, excludes archiv
 ### Leads
 
 A scoped Lead aggregation uses `$facet`:
-- `totals` groups once to calculate total, converted, lost and open estimated value.
+- `totals` groups once to calculate total, converted and lost.
 - `stages` groups by current status for the pipeline-stage chart.
 - `monthly` groups by `createdAt` formatted as YYYY-MM for the trend chart.
 
-A separate current-snapshot pipeline sums the estimated values of all open, visible leads. It does not use the date-range filter because the KPI is the current open pipeline, not the value of leads newly created during that period.
+A separate current-snapshot pipeline sums the estimated values of all open, visible leads. It is run independently from the date-filtered chart aggregation. It does not use the date-range filter because the KPI is the current open pipeline, not the value of leads newly created during that period.
 
 ### Campaigns
 

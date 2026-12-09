@@ -8,6 +8,7 @@ import {
  isVerifiedHighIntentTransition
 } from "../src/utils/intentScoring.js";
 import Company from "../src/models/Company.js";
+import Activity from "../src/models/Activity.js";
 import Notification from "../src/models/Notification.js";
 import { validateCompanyBody } from "../src/middleware/validateCompany.js";
 
@@ -113,4 +114,15 @@ test("Notification schema has a unique idempotency key", () => {
  const indexes = Notification.schema.indexes();
  const dedupeIndex = indexes.find(([keys]) => keys.dedupeKey === 1);
  assert.equal(dedupeIndex?.[1]?.unique, true);
+});
+
+test("rejects invalid event counts and unknown stored event types", () => {
+ assert.throws(() => calculateIntentScore([group("pricing_page_visit", -1)]), /non-negative safe integers/);
+ assert.throws(() => calculateIntentScore([group("unknown_event", 1)]), /Unsupported stored activity event/);
+});
+
+test("Activity schema has a unique idempotency key index", () => {
+ const indexes = Activity.schema.indexes();
+ const idempotencyIndex = indexes.find(([keys]) => keys.idempotencyKey === 1);
+ assert.equal(idempotencyIndex?.[1]?.unique, true);
 });

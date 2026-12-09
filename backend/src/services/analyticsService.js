@@ -21,7 +21,6 @@ function leadAnalyticsPipeline(filter) {
         total: { $sum: 1 },
         converted: { $sum: { $cond: [{ $eq: ["$status", "Converted"] }, 1, 0] } },
         lost: { $sum: { $cond: [{ $eq: ["$status", "Lost"] }, 1, 0] } },
-        openPipeline: { $sum: { $cond: [{ $in: ["$status", ["Converted", "Lost"]] }, 0, { $ifNull: ["$estimatedValue", 0] }] } },
       } }],
       stages: [{ $group: { _id: "$status", count: { $sum: 1 }, value: { $sum: { $ifNull: ["$estimatedValue", 0] } } } }, { $sort: { _id: 1 } }],
       monthly: [
@@ -121,7 +120,7 @@ export async function getDashboardAnalytics(user, query = {}) {
       leadsByMonth: (lead.monthly || []).map(row => ({ month: row._id, leads: row.count })),
       intentDistribution: (company.intentDistribution || []).map(row => ({ category: row._id, companies: row.count }))
     },
-    pipeline: {
+    pipeline: pipelineRows === null ? null : {
       estimatedValue: pipeline.value || 0,
       leadsWithEstimatedValue: pipeline.valuedLeads || 0
     }

@@ -24,6 +24,7 @@ import CampaignsPage from "./pages/CampaignsPage.jsx";
 import CampaignForm from "./pages/CampaignForm.jsx";
 import CampaignDetailsPage from "./pages/CampaignDetailsPage.jsx";
 import TasksPage from "./pages/TasksPage.jsx";
+import TaskDetailsPage from "./pages/TaskDetailsPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 
 function HomePage() {
@@ -42,7 +43,7 @@ export default function App() {
    <Route element={<RoleGuard allowedRoles={["Admin", "Sales Manager", "Sales Representative"]} />}>
     <Route path="/contacts" element={<ContactsPage />} /><Route path="/contacts/new" element={<ContactForm />} /><Route path="/contacts/:contactId" element={<ContactDetailsPage />} /><Route path="/contacts/:contactId/edit" element={<ContactForm />} />
     <Route path="/leads" element={<LeadsPage />} /><Route path="/leads/new" element={<LeadForm />} /><Route path="/leads/:leadId" element={<LeadDetailsPage />} /><Route path="/leads/:leadId/edit" element={<LeadForm />} />
-    <Route path="/activities" element={<ActivitiesPage />} /><Route path="/tasks" element={<TasksPage />} />
+    <Route path="/activities" element={<ActivitiesPage />} /><Route path="/tasks" element={<TasksPage />} /><Route path="/tasks/:taskId" element={<TaskDetailsPage />} />
    </Route>
    <Route element={<RoleGuard allowedRoles={["Admin", "Marketing Manager"]} />}><Route path="/campaigns" element={<CampaignsPage />} /><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage />} /><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route></Route>
    

@@ -91,7 +91,7 @@ export async function listActivities(user, query) {
   filter.company = query.companyId;
  }
  const [activities, total] = await Promise.all([
-  Activity.find(filter).populate("company", "name").sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+  Activity.find(filter).select("company eventType page points associationType eventAt createdAt").populate("company", "name").sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
   Activity.countDocuments(filter)
  ]);
  return {

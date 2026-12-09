@@ -39,8 +39,8 @@ The implementation is a modular monolith, which is appropriate for this project.
 | Phase 3 — company management | Company model, scope helpers, validation, CRUD routes/pages | Implemented in source; record-level integration pending |
 | Phase 4 — contacts and leads | Contact/Lead models, relationship checks, stage history, assignment and interactions | Implemented in source; end-to-end pending |
 | Phase 5 — activity tracking | Public event ingestion, event validation, idempotency key, demo tracker and activity history | Implemented as a simulated tracker; real identity verification is not implemented |
-| Phase 6 — buying intent and campaigns | Scoring utility, verified/simulated breakdown, campaign audience and attribution services | Implemented in source; campaign delivery integrations and production attribution are not present |
-| Phase 7 — phase numbering in project history | Existing implementation is included in main; confirm exact scope against merged PR history and module docs | Source present; no separate end-to-end proof |
+| Phase 6 — buying intent scoring | Scoring utility, verified/simulated breakdown, score recalculation and high-intent notification integration | Implemented in source; runtime scoring/notification integration pending |
+| Phase 7 — marketing campaign management | Campaign/CampaignAccount models, audience selection, refresh, attribution and performance services | Implemented in source; campaign delivery integrations are not present; runtime pending |
 | Phase 8 — tasks and notifications | Task/Notification models, services, REST routes, Socket.IO, due-soon scan, React pages | PR #15 merged; runtime delivery and scheduler tests pending |
 | Phase 9 — analytics dashboard | Aggregation service, date filters, KPI rules, Recharts dashboard | PR #16 merged; MongoDB result verification and frontend build pending |
 

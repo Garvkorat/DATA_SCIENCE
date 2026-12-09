@@ -730,6 +730,17 @@ flowchart TD
 
 Email delivery and paid advertising integrations are not required for the core project. Campaign outcomes can be demonstrated using recorded or simulated engagement data, clearly labelled as such.
 
+### Phase 7 implementation decisions
+
+- Campaign criteria are evaluated on the backend against non-archived Companies. Industry is an exact case-insensitive match; location is a case-insensitive substring; minimum intent is inclusive; size and account-status arrays are optional allowlists.
+- CampaignAccounts is the many-to-many join collection. A unique campaign/company index prevents duplicate rows. Refresh marks non-matching memberships Removed rather than deleting their history.
+- Only Marketing Managers create, update, or refresh audiences. Admin can inspect; sales roles cannot access campaign APIs.
+- Lead attribution is explicit: a lead can be attributed only when its company is an active member of an Active campaign and the lead is created inside the campaign date window. The backend writes Campaign and CampaignAccount references.
+- Enquiries are non-archived leads carrying the campaign reference; conversions are those leads at Converted stage; conversion rate uses attributed enquiries as its denominator. This is recorded CRM attribution, not causal proof.
+- Email delivery, paid ads, opens, clicks, and impressions are not implemented.
+
+See [docs/campaign-management.md](./docs/campaign-management.md) for schemas, API examples, targeting rules, attribution, and test cases.
+
 ---
 
 ## Module 7 — Analytics Dashboard

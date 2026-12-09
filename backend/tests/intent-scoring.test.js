@@ -1,13 +1,22 @@
 import test from "node:test";
-import assert from "node:assert/strict";\nimport mongoose from "mongoose";
+import assert from "node:assert/strict";
+import mongoose from "mongoose";
 import { ACTIVITY_POINTS } from "../src/utils/activityRules.js";
 import {
  calculateIntentScore,
  classifyIntentScore,
  isVerifiedHighIntentTransition
 } from "../src/utils/intentScoring.js";
+import Company from "../src/models/Company.js";
+import Notification from "../src/models/Notification.js";
+import { validateCompanyBody } from "../src/middleware/validateCompany.js";
 
 const group = (eventType, count, associationType = "simulated") => ({ eventType, count, associationType });
+function run(middleware, req) {
+ let error = null;
+ middleware(req, {}, nextError => { error = nextError || null; });
+ return error;
+}
 
 test("uses the exact six architecture point values", () => {
  assert.deepEqual(ACTIVITY_POINTS, {
@@ -85,14 +94,18 @@ test("high-intent notification requires a verified score transition to 70", () =
 
 test("Company schema stores a bounded score and intent category", () => {
  const id = new mongoose.Types.ObjectId();
- const valid = new Company({ name: "ABC Jewellery", ownerUser: id, createdBy: id, updatedBy: id, intentScore: 50, intentCategory: "Medium Intent", intentScoreBreakdown: { uncappedScore: 50, cappedScore: 50, verifiedScore: 0 } });
+ const valid = new Company({
+  name: "ABC Jewellery", ownerUser: id, createdBy: id, updatedBy: id,
+  intentScore: 50, intentCategory: "Medium Intent",
+  intentScoreBreakdown: { uncappedScore: 50, cappedScore: 50, verifiedScore: 0 }
+ });
  assert.equal(valid.validateSync(), undefined);
  const invalid = new Company({ name: "ABC Jewellery", ownerUser: id, createdBy: id, updatedBy: id, intentScore: 101 });
  assert.ok(invalid.validateSync().errors.intentScore);
 });
 
 test("Company API validation rejects client-owned intent fields", () => {
- const error = validateCompanyBody({ method: "PUT", body: { intentScore: 100 } }, {}, next => next());
+ const error = run(validateCompanyBody, { method: "PUT", body: { intentScore: 100 } });
  assert.equal(error.statusCode, 400);
 });
 

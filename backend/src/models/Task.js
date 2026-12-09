@@ -7,15 +7,17 @@ const taskSchema = new mongoose.Schema({
  company: { type: mongoose.Schema.Types.ObjectId, ref: "Company", default: null, index: true },
  lead: { type: mongoose.Schema.Types.ObjectId, ref: "Lead", default: null, index: true },
  assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+ assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
  teamId: { type: mongoose.Schema.Types.ObjectId, ref: "Team", default: null, index: true },
  dueAt: { type: Date, required: true, index: true },
  status: { type: String, enum: TASK_STATUSES, default: "Pending", required: true, index: true },
  priority: { type: String, enum: TASK_PRIORITIES, default: "Medium", required: true },
  completedAt: { type: Date, default: null },
  assignedAt: { type: Date, default: Date.now },
+ isArchived: { type: Boolean, default: false, index: true },
  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
  updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
 }, { timestamps: true, optimisticConcurrency: true });
-taskSchema.index({ assignedTo: 1, status: 1, dueAt: 1 });
-taskSchema.index({ teamId: 1, status: 1, dueAt: 1 });
+taskSchema.index({ assignedTo: 1, status: 1, dueAt: 1, isArchived: 1 });
+taskSchema.index({ teamId: 1, status: 1, dueAt: 1, isArchived: 1 });
 export default mongoose.model("Task", taskSchema);

@@ -481,7 +481,19 @@ sequenceDiagram
 
 ### Example
 
-The manager creates a lead for ABC Jewellery Ltd., selects Aarav Shah as the contact, and assigns it to sales representative Riya. Riya receives a notification and sees the lead in her assigned-leads list.
+The manager creates a lead for ABC Jewellery Ltd., selects Aarav Shah as the contact, and assigns it to sales representative Riya. Riya sees the lead in her assigned-leads list. Durable notification delivery is handled by the later Tasks and Notifications module.
+
+### Implemented Phase 4 data and workflow rules
+
+- Contacts store a required `company` ObjectId reference. Owner and team scope are derived from the selected company.
+- Leads store required `company`, `contact`, and `assignedTo` ObjectId references. The contact must belong to the selected company and the assignee must be an active Sales Representative.
+- Lead stages follow the exact sequence: New → Contacted → Qualified → Proposal → Negotiation → Converted or Lost. Converted and Lost are terminal stages.
+- Stage history is embedded in Lead with stage, timestamp, actor, and optional note. General interactions are stored as separate LeadInteraction documents.
+- Admin can access all sales CRM records. Sales Managers are scoped to their team. Sales Representatives can access only their own contacts/companies and assigned leads. Marketing Manager does not receive access to private sales CRM records in this module.
+- Contacts and leads are archived rather than permanently deleted. Moving a contact to a different company is rejected after it is referenced by a lead.
+- Assignment notifications are deferred until the durable notification module exists; this module does not claim to send a notification.
+
+See [docs/contacts-leads.md](./docs/contacts-leads.md) for schemas, endpoints, transitions, permissions, Postman scenarios, and frontend verification.
 
 ---
 

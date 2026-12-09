@@ -117,3 +117,14 @@ export async function validateCampaignAttribution(user, campaignId, companyId) {
  if (!membership) throw httpError(400, "The company is not an active member of this campaign.");
  return { campaign: campaign._id, campaignAccount: membership._id, campaignAttributionType: "manual" };
 }
+
+export async function archiveCampaign(user, id) {
+ assertManager(user);
+ const campaign = await Campaign.findOne({ _id: id, createdBy: user._id });
+ if (!campaign) throw httpError(404, "Campaign not found.");
+ if (campaign.status === "Archived") throw httpError(409, "Campaign is already archived.");
+ campaign.status = "Archived";
+ campaign.updatedBy = user._id;
+ await campaign.save();
+ return campaign;
+}

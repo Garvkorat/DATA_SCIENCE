@@ -1,12 +1,11 @@
 import { useCallback,useEffect,useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchTasks,changeTaskStatus } from "../services/taskService.js";
-import { useAuth } from "../context/AuthContext.jsx";
 import TaskForm from "../components/tasks/TaskForm.jsx";
 import NotificationBell from "../components/notifications/NotificationBell.jsx";
 const statuses=["Pending","In Progress","Completed","Overdue"];
 export default function TasksPage(){
- const {user}=useAuth();const [status,setStatus]=useState(""),[result,setResult]=useState({tasks:[],pagination:null}),[loading,setLoading]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState("");
+const [status,setStatus]=useState(""),[result,setResult]=useState({tasks:[],pagination:null}),[loading,setLoading]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState("");
  const load=useCallback(async()=>{setLoading(true);setError("");try{setResult(await fetchTasks({page:1,limit:100,...(status?{status}:{})}));}catch(e){setError(e.response?.data?.message||"Unable to load tasks.");}finally{setLoading(false);}},[status]);
  useEffect(()=>{load();},[load]);
  async function update(task,next){try{await changeTaskStatus(task._id,next);setMessage("Task status updated.");await load();}catch(e){setError(e.response?.data?.message||"Unable to update task.");}}

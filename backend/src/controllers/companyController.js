@@ -1,5 +1,10 @@
 import * as companyService from "../services/companyService.js";
 
+export async function listAssignableOwners(req, res, next) {
+ try { const owners = await companyService.listAssignableOwners(req.user); res.json({ success: true, data: { owners } }); }
+ catch (error) { next(error); }
+}
+
 export async function listCompanies(req, res, next) {
  try { const result = await companyService.listCompanies(req.user, req.validatedQuery); res.json({ success: true, data: result }); }
  catch (error) { next(error); }

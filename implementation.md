@@ -666,7 +666,7 @@ See [docs/campaign-management.md](./docs/campaign-management.md).
 
 ## Phase 8 implementation update — Task Management & Notifications
 
-The Phase 8 feature branch adds:
+Phase 8 (merged into `main` via PR #15) adds:
 - Task and expanded Notification Mongoose models, including user/CRM references, audit fields, indexes and a unique notification dedupe key.
 - Task APIs for listing, reading, creating, updating, assigning, status changes and soft archival.
 - Server-side Company/Lead scope validation and active Sales Representative assignment checks.
@@ -681,3 +681,15 @@ The Phase 8 feature branch adds:
 **Verification status:** focused tests have been added. Backend tests, MongoDB integration, socket browser testing, frontend build and end-to-end assignment/offline recovery checks have not been executed in this environment. Treat the branch as pending local verification.
 
 See [docs/task-notifications.md](./docs/task-notifications.md).
+
+
+## Phase 9 implementation update — Analytics Dashboard
+
+- Added authenticated `GET /api/analytics/dashboard` with validated date range filters (default 30 days; maximum 366 days).
+- Added MongoDB aggregation pipelines for company totals/high-intent breakdown, contact totals, lead totals/stages/monthly trends, active campaigns, and current open pipeline.
+- Reused existing company/contact/lead role-scope helpers; restricted role metrics are null rather than zero.
+- Defined conversion rate as Converted / (Converted + Lost), and high intent as verified score >=70 (simulated activity excluded).
+- Replaced the placeholder dashboard with live KPI cards, date filters, Recharts visualizations, loading/error/empty states, and role-aware metric visibility.
+- Added focused analytics formula/date/scope tests and [docs/analytics-dashboard.md](./docs/analytics-dashboard.md).
+
+**Verification status:** focused tests, full backend tests, live MongoDB aggregation, frontend build and browser/API role checks have not been executed in this environment.

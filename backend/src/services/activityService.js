@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import { createHash } from "node:crypto";
 import Activity from "../models/Activity.js";
 import Company from "../models/Company.js";
 import { httpError } from "../utils/httpError.js";
@@ -58,7 +58,8 @@ export async function recordActivity(input) {
 
  let repeatedVisitRecorded = false;
  if (!saved.duplicate && priorSession) {
-  const repeatedKey = `repeat:${input.visitorId}:${input.sessionId}`;
+  // A deterministic hash keeps the server-generated key within the schema limit.
+  const repeatedKey = createHash("sha256").update(`repeat:${input.visitorId}:${input.sessionId}`).digest("hex");
   const repeated = await saveOnce({
    company: linked.company,
    associationType: linked.associationType,

@@ -12,10 +12,10 @@ export function safeNotificationPayload(notification) {
  };
 }
 
-export async function createNotification({ recipient, type, title, message, dedupeKey, company = null, lead = null, task = null, campaign = null, metadata = {} }) {
+export async function createNotification({ recipient, actor = null, type, title, message, dedupeKey, company = null, lead = null, task = null, campaign = null, metadata = {} }) {
  if (!recipient || !dedupeKey) return { created: false, skipped: true };
  try {
-  const notification = await Notification.create({ recipient, type, title, message, dedupeKey, company, lead, task, campaign, metadata });
+  const notification = await Notification.create({ recipient, actor, type, title, message, dedupeKey, company, lead, task, campaign, metadata });
   // Persist first. Realtime delivery is best-effort; REST history is authoritative.
   emitNotificationToUser(recipient, notification);
   return { created: true, duplicate: false, notification: safeNotificationPayload(notification) };

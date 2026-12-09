@@ -12,7 +12,7 @@ const dateFilter = range => ({ createdAt: { $gte: range.startDate, $lte: range.e
 const canSeeCrmSales = user => ["Admin", "Sales Manager", "Sales Representative"].includes(user.role);
 const canSeeCampaigns = user => ["Admin", "Marketing Manager"].includes(user.role);
 
-function leadAnalyticsPipeline(filter, range) {
+function leadAnalyticsPipeline(filter) {
   return [
     { $match: filter },
     { $facet: {
@@ -22,7 +22,6 @@ function leadAnalyticsPipeline(filter, range) {
         converted: { $sum: { $cond: [{ $eq: ["$status", "Converted"] }, 1, 0] } },
         lost: { $sum: { $cond: [{ $eq: ["$status", "Lost"] }, 1, 0] } },
         openPipeline: { $sum: { $cond: [{ $in: ["$status", ["Converted", "Lost"]] }, 0, { $ifNull: ["$estimatedValue", 0] }] } },
-        openValueCount: { $sum: { $cond: [{ $and: [{ $not: [{ $in: ["$status", ["Converted", "Lost"]] }] }, { $ne: ["$estimatedValue", null] }] }, 1, 0] } }
       } }],
       stages: [{ $group: { _id: "$status", count: { $sum: 1 }, value: { $sum: { $ifNull: ["$estimatedValue", 0] } } } }, { $sort: { _id: 1 } }],
       monthly: [
@@ -40,7 +39,6 @@ export async function getDashboardAnalytics(user, query = {}) {
   const range = normalizeAnalyticsRange(query);
   const createdInRange = dateFilter(range);
   const companyFilter = { ...buildCompanyScope(user), isArchived: false, ...createdInRange };
-  const companyIntentFilter = { ...buildCompanyScope(user), isArchived: false, "intentScoreBreakdown.verifiedScore": { $gte: 70 } };
   const canSeeSales = canSeeCrmSales(user);
   const canSeeMarketing = canSeeCampaigns(user);
 
@@ -57,7 +55,7 @@ export async function getDashboardAnalytics(user, query = {}) {
       ? Contact.aggregate([{ $match: { ...buildContactScope(user), isArchived: false, ...createdInRange } }, { $count: "count" }])
       : Promise.resolve(null),
     canSeeSales
-      ? Lead.aggregate(leadAnalyticsPipeline({ ...buildLeadScope(user), isArchived: false, ...createdInRange }, range))
+      ? Lead.aggregate(leadAnalyticsPipeline({ ...buildLeadScope(user), isArchived: false, ...createdInRange }))
       : Promise.resolve(null),
     canSeeMarketing
       ? Campaign.aggregate([
@@ -95,7 +93,7 @@ export async function getDashboardAnalytics(user, query = {}) {
     activeCampaigns: campaignRows === null ? null : campaignRows[0]?.count || 0,
     convertedLeads: leadRows === null ? null : leadTotals.converted || 0,
     lostLeads: leadRows === null ? null : leadTotals.lost || 0,
-    openPipeline: pipeline.value || 0
+    openPipeline: pipelineRows === null ? null : pipeline.value || 0
   });
 
   return {

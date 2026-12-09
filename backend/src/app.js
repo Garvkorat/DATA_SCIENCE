@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import companyRoutes from "./routes/companyRoutes.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 const app = express();
@@ -21,6 +22,7 @@ app.get("/", (_req, res) => res.json({ success: true, message: "Welcome to Marke
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/companies", companyRoutes);
 app.use(notFound);
 app.use(errorHandler);
 export default app;

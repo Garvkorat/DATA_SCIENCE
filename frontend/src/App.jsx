@@ -9,6 +9,9 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import AdminUsersPage from "./pages/AdminUsersPage.jsx";
+import CompaniesPage from "./pages/CompaniesPage.jsx";
+import CompanyDetailsPage from "./pages/CompanyDetailsPage.jsx";
+import CompanyForm from "./components/companies/CompanyForm.jsx";
 function HomePage() {
  const [health, setHealth] = useState({ loading: true, data: null, error: "" });
  useEffect(() => { getApiHealth().then(data => setHealth({ loading: false, data, error: "" })).catch(() => setHealth({ loading: false, data: null, error: "Cannot reach backend. Check API and MongoDB." })); }, []);
@@ -18,7 +21,11 @@ function ForbiddenPage() { return <main className="container"><h1>Access denied<
 export default function App() {
  return <AuthProvider><Routes>
   <Route path="/" element={<HomePage />} /><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /><Route path="/forbidden" element={<ForbiddenPage />} />
-  <Route element={<ProtectedRoute />}><Route path="/dashboard" element={<DashboardPage />} /><Route path="/profile" element={<ProfilePage />} /><Route element={<RoleGuard allowedRoles={["Admin"]} />}><Route path="/admin/users" element={<AdminUsersPage />} /></Route></Route>
+  <Route element={<ProtectedRoute />}>
+   <Route path="/dashboard" element={<DashboardPage />} /><Route path="/profile" element={<ProfilePage />} />
+   <Route path="/companies" element={<CompaniesPage />} /><Route path="/companies/new" element={<CompanyForm />} /><Route path="/companies/:companyId" element={<CompanyDetailsPage />} /><Route path="/companies/:companyId/edit" element={<CompanyForm />} />
+   <Route element={<RoleGuard allowedRoles={["Admin"]} />}><Route path="/admin/users" element={<AdminUsersPage />} /></Route>
+  </Route>
   <Route path="*" element={<main className="container"><h1>Page not found</h1><Link to="/">Go home</Link></main>} />
  </Routes></AuthProvider>;
 }

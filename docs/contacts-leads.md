@@ -187,7 +187,7 @@ The backend checks:
 6. Admin can assign to any active Sales Representative.
 7. Initial status and initial stage-history entry are created by the server; the client cannot set status, teamId, owner, stage history or audit fields.
 
-If Admin or Sales Manager omits assignedToId, the company owner is the default assignee. This is safe because Phase 3 company ownership is restricted to active Sales Representatives.
+Admin and Sales Manager must explicitly choose an active Sales Representative. A Sales Representative is automatically assigned to their own lead. This avoids accidentally assigning a lead to an Admin or Manager who owns a company record.
 
 ## 7. Lead lifecycle and timestamps
 

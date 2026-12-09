@@ -128,3 +128,18 @@ export async function archiveCampaign(user, id) {
  await campaign.save();
  return campaign;
 }
+
+export async function listAttributionOptions(user, companyId) {
+ if (!mongoose.isValidObjectId(companyId)) throw httpError(400, "Invalid company ID.");
+ const scope = user.role === "Admin" || user.role === "Marketing Manager" ? {} :
+  user.role === "Sales Manager" ? (user.teamId ? { teamId: user.teamId } : { _id: null }) :
+  user.role === "Sales Representative" ? { ownerUser: user._id } : { _id: null };
+ const company = await Company.findOne({ _id: companyId, isArchived: false, ...scope }).select("_id");
+ if (!company) throw httpError(404, "Company not found.");
+ const rows = await CampaignAccount.find({ company: company._id, status: "Active" }).populate({
+  path: "campaign",
+  match: { status: "Active", startsAt: { $lte: new Date() }, endsAt: { $gte: new Date() } },
+  select: "name startsAt endsAt"
+ }).lean();
+ return rows.filter(row => row.campaign).map(row => ({ _id: row.campaign._id, name: row.campaign.name }));
+}

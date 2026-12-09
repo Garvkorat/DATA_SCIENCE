@@ -1,0 +1,13 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/authenticate.js";
+import { authorize } from "../middleware/authorize.js";
+import { requireCsrf } from "../middleware/csrf.js";
+import { validateContactBody, validateContactQuery } from "../middleware/validateCrm.js";
+import * as c from "../controllers/contactController.js";
+const router=Router();router.use(authenticate);
+router.get("/",validateContactQuery,c.list);
+router.post("/",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,validateContactBody,c.create);
+router.get("/:contactId",c.get);
+router.put("/:contactId",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,validateContactBody,c.update);
+router.delete("/:contactId",authorize("Admin","Sales Manager","Sales Representative"),requireCsrf,c.archive);
+export default router;

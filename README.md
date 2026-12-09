@@ -365,9 +365,9 @@ Phase 5 added a public, rate-limited `POST /api/activities` ingestion endpoint, 
 
 The Phase 6 feature branch adds backend aggregation of saved Activities, exact server-side event weights, a 100-point cap, Low/Medium/High classification, explainable Company score breakdowns, optimistic concurrency protection, automatic recalculation after activity ingestion, a scoped manual recalculation endpoint, and minimal durable high-intent notification persistence. See [docs/intent-scoring.md](./docs/intent-scoring.md).
 
-**Important:** rules-based scoring is not machine learning. Phase 5 demo associations remain simulated; sales notifications are gated on a trusted verified-activity score crossing 70. Full notification history and Socket.IO delivery remain later work.
+**Important:** rules-based scoring is not machine learning. Phase 5 demo associations remain simulated; sales notifications are gated on a trusted verified-activity score crossing 70. Phase 8 completes persistent notification history, unread controls and authenticated Socket.IO delivery.
 
 
 ## Phase 8 — Task Management & Notifications
 
-Phase 8 adds role-scoped tasks linked to companies/leads, assignment validation, due dates, derived overdue status, persistent notifications, REST history/unread APIs and authenticated Socket.IO delivery. Notifications are stored before realtime emission; offline users recover them through REST. See [docs/task-notifications.md](./docs/task-notifications.md).
+Phase 8 adds role-scoped tasks linked to companies/leads, assignment validation, due dates, derived overdue status, persistent notifications, REST history/unread APIs and authenticated Socket.IO delivery. Notifications are stored before realtime emission; offline users recover them through REST. The implementation is committed on its feature branch and awaits local verification. See [docs/task-notifications.md](./docs/task-notifications.md).

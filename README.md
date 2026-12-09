@@ -4,7 +4,7 @@
 
 MarketPulse is a proposed MERN-stack B2B sales and marketing intelligence platform. It is designed to help sales and marketing teams organize target companies, manage contacts and leads, track website engagement, calculate buying intent, run campaigns, and monitor performance.
 
-The repository includes the Phase 1–7 foundation, authentication, company/contact/lead management, website activity tracking, buying-intent scoring and marketing campaign management. Phase 8 task management and persistent/realtime notifications is implemented on its feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
+The repository includes implementation code for all eight core modules, including Phase 8 task management/persistent notifications and Phase 9 analytics (both merged into main). Runtime verification is still required before release; see the Phase 10 quality and deployment audit for current findings and test status.
 
 ## Table of contents
 
@@ -17,7 +17,7 @@ The repository includes the Phase 1–7 foundation, authentication, company/cont
 - [Database design](#database-design)
 - [API outline](#api-outline)
 - [Getting started](#getting-started)
-- [Project documentation](#project-documentation)
+- [Project documentation](#project-documentation)\n- [Phase 10 QA and deployment audit](#phase-10-qa-and-deployment-audit)
 - [Development roadmap](#development-roadmap)
 - [Security notes](#security-notes)
 - [Project status](#project-status)
@@ -380,3 +380,10 @@ Phase 8 adds role-scoped tasks linked to companies/leads, assignment validation,
 Phase 9 adds a live, role-scoped dashboard backed by MongoDB aggregation pipelines. It calculates company/contact/lead totals, verified high-intent accounts, active campaigns, converted leads, conversion rate and current open pipeline. The React dashboard includes date-range filters, KPI cards, Recharts visualizations, and loading/empty/error states. See [docs/analytics-dashboard.md](./docs/analytics-dashboard.md).
 
 **Important:** dashboard totals are not hardcoded. High-intent accounts use verified intent score >=70 (simulated activity excluded); conversion rate is Converted / (Converted + Lost); open pipeline is a current snapshot of visible open leads. Metrics unavailable to a role are returned as null. Phase 9 implementation is on its feature branch and awaits local verification.
+
+
+## Phase 10 QA and deployment audit
+
+The Phase 10 audit and CI workflow are being prepared on `feature/phase-10-qa-deployment`. Read [docs/phase-10-quality-and-deployment-audit.md](./docs/phase-10-quality-and-deployment-audit.md) for the phase-wise review, test matrix, security findings, environment configuration, deployment sequence and Definition of Done.
+
+**Release status:** Not production-ready until CI, MongoDB integration, four-role authorization, end-to-end workflows, browser/Socket.IO checks and production smoke tests pass. The current audit has not executed runtime tests.

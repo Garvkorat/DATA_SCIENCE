@@ -25,3 +25,8 @@ export async function restoreCompany(id) {
  const { data } = await apiClient.post(`/companies/${id}/restore`);
  return data.data.company;
 }
+
+export async function fetchAssignableOwners() {
+ const { data } = await apiClient.get("/companies/owners");
+ return data.data.owners;
+}

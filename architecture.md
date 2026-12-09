@@ -319,6 +319,44 @@ flowchart TD
 
 The Sales Manager adds ABC Jewellery Ltd. The backend validates the fields and saves the company. Later, the manager filters companies by the Jewellery industry and sees matching accounts.
 
+### Implemented data and access decisions
+
+The Phase 3 Company model includes the required business fields plus server-managed ownership and archive metadata:
+
+- `ownerUser` identifies the responsible user.
+- `teamId` identifies the team scope.
+- `createdBy` and `updatedBy` provide basic audit information.
+- `isArchived`, `archivedAt`, and `archivedBy` support archive/restore without deleting history.
+- `intentScore` is numeric from 0 to 100 and defaults to 0. It is not accepted from browser create/update requests.
+
+The architecture does not prescribe exact company-size or account-status values. Phase 3 uses these documented enums:
+- Company size: Startup, Small, Medium, Large, Enterprise.
+- Account status: Prospect, Active, Customer, Inactive, Churned.
+
+Annual revenue is stored as a numeric estimate. No currency is assumed.
+
+### Company access rules
+
+| Role | Read | Create | Update / Archive | Restore |
+|---|---|---|---|---|
+| Admin | All companies | Yes | All | Yes |
+| Sales Manager | Own team | Yes | Own team | Own team |
+| Sales Representative | Own assigned companies | Yes; self-owned | Own records | No |
+| Marketing Manager | Active companies for campaign audiences | No | No | No |
+
+The backend derives record scope from the authenticated user. Sales Managers are scoped by `teamId`; Sales Representatives are scoped by `ownerUser`. Managers can assign companies only to active Sales Representatives in their own team. Admin can assign an active Sales Representative. The browser cannot set ownership, team, audit fields, or intent score.
+
+### Company API details
+
+- `GET /api/companies` supports validated search, filters, allowlisted sorting, bounded page/limit, and archive visibility for Admin/Sales Manager.
+- `POST /api/companies` creates a company.
+- `GET /api/companies/:companyId` reads a permitted company.
+- `PUT /api/companies/:companyId` updates permitted editable fields.
+- `DELETE /api/companies/:companyId` archives rather than permanently deletes.
+- `POST /api/companies/:companyId/restore` restores an archived company for Admin/Sales Manager.
+
+See [docs/companies.md](./docs/companies.md) for the request/response format, filters, permissions, Postman cases, and frontend verification.
+
 ---
 
 ## Module 3 — Contact and Lead Management

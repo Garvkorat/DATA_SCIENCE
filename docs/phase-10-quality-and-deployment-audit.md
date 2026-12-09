@@ -10,7 +10,7 @@
 
 The repository contains implementation code for all eight core modules and the Phase 8 and Phase 9 pull requests are merged. However, code presence is not proof of a functioning integrated system. No backend test suite, MongoDB integration suite, frontend build, browser E2E suite, Socket.IO runtime test, or deployed smoke test was executed during this audit.
 
-A GitHub Actions workflow has been added in this Phase 10 branch to run the existing backend test suite and frontend production build on pushes and pull requests. No workflow run was reported by GitHub at the time this audit was finalized; the result remains pending.
+A GitHub Actions workflow has been added in this Phase 10 branch to run the existing backend test suite and frontend production build on pushes and pull requests. GitHub Actions run 48293443762 completed successfully on commit c7d7383. Both backend tests and the frontend production build passed. Two reruns for subsequent documentation-only commits were still in progress when this audit was updated.
 
 ## 2. Architecture review
 
@@ -68,8 +68,8 @@ These are mostly unit, schema, validation and pure role-scope tests. They are no
 
 | Test / check | Expected result | Actual result in this audit |
 |---|---|---|
-| Backend `npm test` | All Node test cases pass | Not run; repository could not be cloned in the execution environment |
-| Frontend `npm run build` | Vite production build succeeds | Not run |
+| Backend `npm test` | All Node test cases pass | **Passed in GitHub Actions run 48293443762**; latest documentation-only rerun pending |
+| Frontend `npm run build` | Vite production build succeeds | **Passed in GitHub Actions run 48293443762**; latest documentation-only rerun pending |
 | MongoDB connection and indexes | Database connects and required indexes are present | Not run |
 | Authentication login/logout | Cookie set, protected route works, logout revokes session | Static code reviewed; runtime not run |
 | CSRF | Unsafe request without matching token returns 403 | Unit coverage exists; full HTTP test not run |
@@ -89,7 +89,7 @@ These are mostly unit, schema, validation and pure role-scope tests. They are no
 
 ### Why runtime tests were not run
 
-The execution environment could not resolve `github.com` when attempting to clone the repository. The GitHub connector was able to inspect repository source, but it cannot execute Node, MongoDB, Vite, browser or Socket.IO tests. The newly added CI workflow should provide the first executable result after this branch is pushed and a PR is opened.
+The local execution environment could not resolve `github.com` when attempting to clone the repository. GitHub Actions did execute the existing backend test suite and frontend production build successfully (run 48293443762). The GitHub connector cannot execute MongoDB integration, browser, or Socket.IO runtime tests. The successful CI run is unit/validation coverage plus a build, not a complete system integration test.
 
 ## 5. Frontend audit
 
@@ -387,4 +387,4 @@ Phase 10 is complete only when:
 8. Production smoke checks, backup/restore and operational monitoring are complete.
 9. Known limitations are documented and accepted by the project owner.
 
-**Current Phase 10 status:** audit and CI workflow prepared. Runtime verification, identified fixes, deployment and production acceptance remain pending. Do not label the application production-ready yet.
+**Current Phase 10 status:** audit and CI workflow prepared; backend test suite and frontend production build passed in GitHub Actions. MongoDB integration, four-role HTTP isolation, browser/Socket.IO E2E, identified fixes, deployment and production acceptance remain pending. Do not label the application production-ready yet.

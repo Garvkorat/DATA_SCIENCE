@@ -302,7 +302,9 @@ These are verification instructions, not evidence that runtime tests have alread
 - [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
 - [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
 - [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.
-- [docs/intent-scoring.md](./docs/intent-scoring.md) — Phase 6 scoring rules, aggregation, score breakdown, recalculation, notification conditions and tests.\n- [docs/campaign-management.md](./docs/campaign-management.md) — Phase 7 campaign targeting, membership, attribution and performance.\n- [docs/task-notifications.md](./docs/task-notifications.md) — Phase 8 tasks, role scope, persistent notifications, Socket.IO authentication and offline recovery.
+- [docs/intent-scoring.md](./docs/intent-scoring.md) — Phase 6 scoring rules, aggregation, score breakdown, recalculation, notification conditions and tests.
+- [docs/campaign-management.md](./docs/campaign-management.md) — Phase 7 campaign targeting, membership, attribution and performance.
+- [docs/task-notifications.md](./docs/task-notifications.md) — Phase 8 tasks, role scope, persistent notifications, Socket.IO authentication and offline recovery.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap

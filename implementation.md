@@ -253,14 +253,26 @@ Phase 3 uses company-size values Startup/Small/Medium/Large/Enterprise and accou
 
 ### 8.3 Contact and lead management
 
-**MUST:** contacts belong to companies; leads reference their company/contact and assigned representative; status transitions are validated; assignment is permission-checked.
+**MUST:** contacts belong to companies through ObjectId references; leads reference their company, contact, and assigned active Sales Representative; the contact must belong to the selected company; status transitions are validated; assignment is permission-checked; lists are paginated and sorted through allowlisted query parameters.
 
 Required lead stages:
 `New` → `Contacted` → `Qualified` → `Proposal` → `Negotiation` → `Converted` or `Lost`.
 
-**SHOULD:** record stage-change timestamps and important interactions for reporting.
+Allowed transitions follow the sequence exactly. Only Negotiation may move to Converted or Lost. Converted and Lost are terminal. A stage change must store stage, changedAt, changedBy, and an optional note.
 
-**MUST NOT:** allow a representative to assign leads to arbitrary users, change protected fields, or update a lead outside their scope.
+**SHOULD:** store general interactions in a separate LeadInteraction collection; soft archive contacts/leads to preserve history; use optimistic concurrency for lead stage updates; reject moving a contact to a different company after leads reference it.
+
+**MUST NOT:** allow a representative to assign leads to arbitrary users, change protected fields, update a lead outside their scope, create a lead whose contact belongs to another company, or silently skip/reopen a stage.
+
+Access policy:
+- Admin: all contacts and leads; may assign to any active Sales Representative.
+- Sales Manager: team-scoped contacts and leads; may assign only to an active Sales Representative in the same team.
+- Sales Representative: contacts on companies they own and leads assigned to self; may create leads only for their own companies and self-assign.
+- Marketing Manager: no access to private contact/lead records in this module.
+
+The repository's User and Company documents contain teamId scope values; this phase does not introduce a Team management model. Assignment notifications are deferred to the later Notifications module; do not claim a notification was delivered before that module exists.
+
+**Acceptance checks:** validate all references and same-company contact relation; reject inactive/non-representative assignees; test cross-team and cross-representative access; test every valid/invalid stage transition; verify stage history and interaction persistence; test bounded pagination and safe errors.
 
 ### 8.4 Website activity and visitor tracking
 

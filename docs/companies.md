@@ -83,6 +83,7 @@ All routes require a valid Phase 2 session cookie. State-changing routes also re
 | Method | Endpoint | Purpose | Permission |
 |---|---|---|---|
 | GET | `/api/companies` | Search/list/filter/sort/page | Authenticated; scoped by role |
+| GET | `/api/companies/owners` | List assignable Sales Representatives | Admin, Sales Manager (team-scoped) |
 | POST | `/api/companies` | Create | Admin, Sales Manager, Sales Representative |
 | GET | `/api/companies/:companyId` | Read details | Authenticated; scoped by role |
 | PUT | `/api/companies/:companyId` | Update | Admin, Sales Manager, owning Sales Representative |

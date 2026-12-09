@@ -91,7 +91,8 @@ export async function getCampaignPerformance(user, id) {
   CampaignAccount.countDocuments({ campaign: campaign._id, status: "Active" }),
   CampaignAccount.aggregate([{ $match: { campaign: campaign._id, status: "Active" } }, { $lookup: { from: "contacts", localField: "company", foreignField: "company", as: "contactDocs" } }, { $unwind: "$contactDocs" }, { $match: { "contactDocs.isArchived": false } }, { $count: "count" }]),
   Lead.countDocuments({ campaign: campaign._id, isArchived: false }),
-  Lead.countDocuments({ campaign: campaign._id, status: "Converted", isArchived: false })
+  Lead.countDocuments({ campaign: campaign._id, status: "Converted", isArchived: false }),
+  CampaignAccount.countDocuments({ campaign: campaign._id, status: "Active", includesSimulatedIntentSignals: true })
  ]);
  return {
   targetedCompanies, targetedContacts: targetedContacts[0]?.count || 0, enquiries, convertedLeads, simulatedIntentAudienceCount,

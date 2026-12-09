@@ -25,10 +25,22 @@ export function initializeSocketServer(httpServer) {
    const user = await User.findOne({ _id: payload.sub, isActive: true }).select("_id role teamId");
    if (!user) return next(new Error("Account unavailable."));
    socket.data.user = { id: String(user._id), role: user.role, teamId: user.teamId ? String(user.teamId) : null };
+   socket.data.authSessionId = String(session._id);
    next();
   } catch { next(new Error("Socket authentication failed.")); }
  });
- io.on("connection", socket => { socket.join("user:" + socket.data.user.id); });
+ io.on("connection", socket => {
+  socket.join("user:" + socket.data.user.id);
+  socket.join("session:" + socket.data.authSessionId);
+  const sessionCheck = setInterval(async () => {
+   try {
+    const active = await AuthSession.exists({ _id: socket.data.authSessionId, user: socket.data.user.id, revokedAt: null, expiresAt: { $gt: new Date() } });
+    if (!active) socket.disconnect(true);
+   } catch { socket.disconnect(true); }
+  }, 60000);
+  sessionCheck.unref();
+  socket.on("disconnect", () => clearInterval(sessionCheck));
+ });
  return io;
 }
 export function emitNotificationToUser(userId, notification) {
@@ -36,12 +48,11 @@ export function emitNotificationToUser(userId, notification) {
  const payload = {
   id: String(notification._id || notification.id),
   type: notification.type,
-  title: notification.title,
-  message: notification.message,
-  createdAt: notification.createdAt,
-  readAt: notification.readAt || null
+  createdAt: notification.createdAt
  };
  io.to("user:" + String(userId)).emit("notification:new", payload);
  return true;
 }
+export function disconnectUserSession(sessionId) { if (io && sessionId) io.in("session:" + String(sessionId)).disconnectSockets(true); }
+export function disconnectUserSockets(userId) { if (io && userId) io.in("user:" + String(userId)).disconnectSockets(true); }
 export function getSocketServer() { return io || null; }

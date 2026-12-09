@@ -299,7 +299,7 @@ These are verification instructions, not evidence that runtime tests have alread
 - [architecture.md](./architecture.md) — overall architecture, module responsibilities, data flow, and proposed components.
 - [implementation.md](./implementation.md) — implementation standards, security rules, constraints, and testing/release guidance.
 - [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
-- [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.\n- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, stages, APIs, permissions and tests.
+- [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.\n- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, access rules, Postman and frontend verification.\n- [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, stages, APIs, permissions and tests.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -325,7 +325,7 @@ These are verification instructions, not evidence that runtime tests have alread
 
 ## Project status
 
-**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, and Phase 4 contact/lead management.
+**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, and Phase 4 contact/lead management (Phase 4 is currently on its feature branch).
 
 **Not yet verified in a local runtime:** backend test suite, MongoDB integration, frontend production build, browser workflows, Postman role-isolation cases, and deployment configuration. Do not treat the feature as release-ready until these checks pass.
 

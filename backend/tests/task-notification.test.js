@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import Task, { TASK_STATUSES } from "../src/models/Task.js";
 import Notification, { NOTIFICATION_TYPES } from "../src/models/Notification.js";
-import { buildTaskScope, effectiveTaskStatus } from "../src/services/taskService.js";
+import { safeNotificationPayload } from "../src/services/notificationService.js";
+import { buildTaskScope, effectiveTaskStatus, canAssignTask } from "../src/services/taskService.js";
 import { validateTaskBody, validateTaskQuery, validateTaskStatusBody } from "../src/middleware/validateTask.js";
 import { validateNotificationQuery } from "../src/middleware/validateNotification.js";
 function run(middleware,req){let error=null;middleware(req,{},value=>{error=value||null;});return error;}
@@ -63,4 +64,15 @@ test("task and notification schemas use user references",()=>{
  assert.equal(Task.schema.path("assignedTo").options.ref,"User");
  assert.equal(Task.schema.path("lead").options.ref,"Lead");
  assert.equal(Notification.schema.path("recipient").options.ref,"User");
+});
+
+test("task assignee permission rejects inactive, cross-team and non-sales users",()=>{
+ assert.equal(canAssignTask({role:"Admin",_id:id},{_id:"rep",role:"Sales Representative",isActive:true}),true);
+ assert.equal(canAssignTask({role:"Sales Manager",teamId:"team-a"},{_id:"rep",role:"Sales Representative",teamId:"team-a",isActive:true}),true);
+ assert.equal(canAssignTask({role:"Sales Manager",teamId:"team-b"},{_id:"rep",role:"Sales Representative",teamId:"team-a",isActive:true}),false);
+ assert.equal(canAssignTask({role:"Sales Representative",_id:id},{_id:"rep",role:"Sales Representative",isActive:true}),false);
+ assert.equal(canAssignTask({role:"Admin"},{_id:"inactive",role:"Sales Representative",isActive:false}),false);
+});
+test("socket-safe notification projection omits private metadata and record references",()=>{
+ assert.deepEqual(Object.keys(safeNotificationPayload({_id:id,type:"task_assigned",title:"Task assigned",message:"A task was assigned.",metadata:{secret:"private"},task:id,createdAt:new Date()})).sort(),["createdAt","id","message","readAt","title","type"].sort());
 });

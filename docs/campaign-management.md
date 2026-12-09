@@ -83,7 +83,7 @@ A campaign membership alone does not prove that a lead or sale came from the cam
 - Converted leads = those attributed leads with status Converted.
 - Conversion rate = converted leads ÷ attributed enquiries × 100; zero when there are no enquiries.
 
-These are recorded CRM attribution metrics, not proof of email/ad exposure or causal campaign lift. Email opens, clicks, impressions and paid-media spend are not tracked. No bulk email or paid advertising is implemented.
+These are recorded CRM attribution metrics, not proof of email/ad exposure or causal campaign lift. The audience snapshot records whether each company’s intent score includes simulated website activity; the performance response and UI display the count clearly. Email opens, clicks, impressions and paid-media spend are not tracked. No bulk email or paid advertising is implemented.
 
 ## Frontend
 

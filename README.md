@@ -4,7 +4,7 @@
 
 MarketPulse is a proposed MERN-stack B2B sales and marketing intelligence platform. It is designed to help sales and marketing teams organize target companies, manage contacts and leads, track website engagement, calculate buying intent, run campaigns, and monitor performance.
 
-The repository includes the Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and the Phase 5 website activity tracker on its Phase 5 feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
+The repository includes the Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and the Phase 5 website activity tracker on `main`; Phase 6 buying-intent scoring is being implemented on its feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
 
 ## Table of contents
 
@@ -301,7 +301,7 @@ These are verification instructions, not evidence that runtime tests have alread
 - [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
 - [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
 - [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
-- [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.
+- [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.\n- [docs/intent-scoring.md](./docs/intent-scoring.md) — Phase 6 scoring rules, aggregation, score breakdown, recalculation, notification conditions and tests.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -327,11 +327,11 @@ These are verification instructions, not evidence that runtime tests have alread
 
 ## Project status
 
-**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and Phase 5 website activity tracking (Phase 5 is on its feature branch).
+**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, Phase 3 company/account management, Phase 4 contact/lead management, and Phase 5 website activity tracking on `main`; Phase 6 buying-intent scoring is implemented on its feature branch.
 
 **Not yet verified in a local runtime:** backend test suite, MongoDB integration, frontend production build, browser workflows, Postman role-isolation cases, and deployment configuration. Do not treat the feature as release-ready until these checks pass.
 
-The remaining modules—buying intent scoring, campaigns, analytics, tasks and notifications—are planned work.
+The remaining modules—campaign management, analytics, and full task/notification APIs and realtime delivery—are planned work.
 
 ---
 
@@ -358,3 +358,4 @@ Highlights:
 The Phase 5 feature branch adds a public, rate-limited `POST /api/activities` ingestion endpoint, server-owned event weights, unique idempotency keys, pseudonymous visitor/session tracking, simulated optional company association, protected activity history, and a public `/demo` website. The company details page can display its activity timeline. See [docs/activity-tracking.md](./docs/activity-tracking.md).
 
 **Important scope boundary:** activity records store backend-calculated point snapshots for the future intent engine. This phase does not update `Company.intentScore` and does not claim to identify real visitors or companies.
+\n\n## Phase 6 — Buying Intent Scoring Engine\n\nThe Phase 6 feature branch adds backend aggregation of saved Activities, exact server-side event weights, a 100-point cap, Low/Medium/High classification, explainable Company score breakdowns, optimistic concurrency protection, automatic recalculation after activity ingestion, a scoped manual recalculation endpoint, and minimal durable high-intent notification persistence. See [docs/intent-scoring.md](./docs/intent-scoring.md).\n\n**Important:** rules-based scoring is not machine learning. Phase 5 demo associations remain simulated; sales notifications are gated on a trusted verified-activity score crossing 70. Full notification history and Socket.IO delivery remain later work.\n

@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 export const ROLES = ["Admin", "Sales Manager", "Sales Representative", "Marketing Manager"];
 const userSchema = new mongoose.Schema({
  name: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
- email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254, index: true },
+ email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
  passwordHash: { type: String, required: true, select: false },
  role: { type: String, enum: ROLES, default: "Sales Representative", required: true },
  isActive: { type: Boolean, default: true, index: true },

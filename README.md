@@ -4,7 +4,7 @@
 
 MarketPulse is a proposed MERN-stack B2B sales and marketing intelligence platform. It is designed to help sales and marketing teams organize target companies, manage contacts and leads, track website engagement, calculate buying intent, run campaigns, and monitor performance.
 
-The repository now includes a **Phase 1 application foundation**. Its source structure and setup are committed, but local dependency installation, MongoDB connectivity, and browser build still need to be verified in a developer environment. The eight business modules and authentication remain planned work, not implemented features.
+The repository includes the Phase 1 application foundation, Phase 2 authentication/user management, and the Phase 3 Company & Account Management implementation on its feature branch. Runtime verification is still required before release; see the module documentation for exact scope and test steps.
 
 ## Table of contents
 
@@ -126,7 +126,7 @@ For a detailed module-by-module explanation, see [architecture.md](./architectur
 
 ## Authentication and authorization
 
-The documented design uses **bcrypt** for password hashing and **JWT** for authenticated requests. The following is the intended flow; it should not be interpreted as proof that authentication code is already present.
+The Phase 2 implementation uses **bcrypt** for password hashing and **JWT** for authenticated requests. JWTs are stored in an HttpOnly cookie, backed by revocable MongoDB sessions, with CSRF protection for state-changing requests.
 
 ### Login flow
 
@@ -227,8 +227,9 @@ The following endpoints are an initial API plan. The complete endpoint list and 
 | POST | `/api/auth/register` | Register user |
 | POST | `/api/auth/login` | Login |
 | GET | `/api/users` | List users (authorized roles only) |
-| GET / POST | `/api/companies` | List or create companies |
-| GET / PUT / DELETE | `/api/companies/:id` | Read, update, or delete/archive a company |
+| GET / POST | `/api/companies` | List/search/filter/page or create companies |
+| GET / PUT / DELETE | `/api/companies/:companyId` | Read, update, or archive a company |
+| POST | `/api/companies/:companyId/restore` | Restore an archived company |
 | GET / POST | `/api/contacts` | List or create contacts |
 | GET / POST | `/api/leads` | List or create leads |
 | PUT | `/api/leads/:id` | Update a lead |
@@ -244,7 +245,7 @@ Every protected endpoint must apply backend authentication and authorization, va
 
 ### Current repository state
 
-The repository includes a Phase 1 foundation: React/Vite frontend, Express API, MongoDB/Mongoose connection setup, environment validation, a health endpoint, and a frontend API health screen. Authentication and the eight business modules remain future work.
+The repository includes the React/Vite frontend, Express API, MongoDB/Mongoose connection setup, Phase 2 authentication, and Phase 3 company management. Contacts/leads and the remaining business modules are still future work.
 
 ### Prerequisites
 
@@ -297,6 +298,8 @@ These are verification instructions, not evidence that runtime tests have alread
 
 - [architecture.md](./architecture.md) — overall architecture, module responsibilities, data flow, and proposed components.
 - [implementation.md](./implementation.md) — implementation standards, security rules, constraints, and testing/release guidance.
+- [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
+- [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -322,9 +325,11 @@ These are verification instructions, not evidence that runtime tests have alread
 
 ## Project status
 
-<sub>Documentation and proposed architecture — application implementation status must be updated as source code and tests are added.</sub>
+**Implemented source:** Phase 1 foundation, Phase 2 authentication/user management, and Phase 3 company/account management.
 
-The intended outcome is a working educational B2B sales intelligence platform that demonstrates full-stack development, secure authentication, database design, business logic, API integration, analytics, and realtime notifications.
+**Not yet verified in a local runtime:** backend test suite, MongoDB integration, frontend production build, browser workflows, Postman role-isolation cases, and deployment configuration. Do not treat the feature as release-ready until these checks pass.
+
+The remaining modules—contacts/leads, website activity, intent scoring, campaigns, analytics, tasks and notifications—are planned work.
 
 ---
 

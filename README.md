@@ -4,7 +4,7 @@
 
 MarketPulse is a proposed MERN-stack B2B sales and marketing intelligence platform. It is designed to help sales and marketing teams organize target companies, manage contacts and leads, track website engagement, calculate buying intent, run campaigns, and monitor performance.
 
-This repository currently contains **project documentation and implementation guidance**. It is not yet a verified, runnable MERN application. Features described below are the intended project scope, not claims that the corresponding code has already been implemented.
+The repository now includes a **Phase 1 application foundation**. Its source structure and setup are committed, but local dependency installation, MongoDB connectivity, and browser build still need to be verified in a developer environment. The eight business modules and authentication remain planned work, not implemented features.
 
 ## Table of contents
 
@@ -244,29 +244,54 @@ Every protected endpoint must apply backend authentication and authorization, va
 
 ### Current repository state
 
-This repository currently provides the documentation listed below; it does not yet contain the frontend/backend source code or a runnable application setup. Therefore, there are no application install or start commands at this stage.
+The repository includes a Phase 1 foundation: React/Vite frontend, Express API, MongoDB/Mongoose connection setup, environment validation, a health endpoint, and a frontend API health screen. Authentication and the eight business modules remain future work.
 
-### Planned application setup (once source folders are added)
+### Prerequisites
 
-Expected prerequisites:
-
-- Node.js (LTS release) and npm.
-- MongoDB local installation or MongoDB Atlas database.
+- A supported Node.js LTS version and npm.
+- MongoDB Community Server running locally, or a MongoDB Atlas database.
 - Git.
 - Postman (recommended for API testing).
 
-The intended application layout is:
+### Backend setup
 
-```text
-project-root/
-├── frontend/
-├── backend/
-├── architecture.md
-├── implementation.md
-└── README.md
+In PowerShell:
+
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
 ```
 
-When the application is implemented, add the actual `npm install`, environment configuration, database setup, and start commands here. Do not copy placeholder commands as if they were verified.
+Edit `backend/.env`, set `MONGODB_URI`, and generate a private JWT secret:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Set the generated value as `JWT_SECRET`. Never commit the real `.env` file. Start the backend with `npm run dev`.
+
+### Frontend setup
+
+Open a second terminal from the repository root:
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). Only public settings belong in `VITE_*` variables; never put secrets in frontend environment variables.
+
+### Phase 1 verification
+
+- Request `GET http://localhost:5000/api/health`; expect `success: true` and database status `connected` when MongoDB is available.
+- Open the frontend and check the API/database status panel.
+- Visit `http://localhost:5173/about` to verify client-side routing.
+- Run `npm run build` in the frontend terminal.
+
+These are verification instructions, not evidence that runtime tests have already passed.
 
 ## Project documentation
 

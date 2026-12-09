@@ -6,7 +6,7 @@ import User, { ROLES } from "../models/User.js";
 import AuthSession from "../models/AuthSession.js";
 import { validateEmail, validatePassword } from "../middleware/validate.js";
 const cookieBase = { httpOnly: true, secure: env.nodeEnv === "production", sameSite: "strict", path: "/" };
-function setAuthCookies(res, token) { res.cookie("mp_access", token, { ...cookieBase, maxAge: 15 * 60 * 1000 }); }
+function setAuthCookies(res, token) { res.cookie("mp_access", token, { ...cookieBase, maxAge: env.jwtExpiresInMs }); }
 function clearAuthCookies(res) { res.clearCookie("mp_access", cookieBase); res.clearCookie("mp_csrf", { ...cookieBase, httpOnly: false }); }
 function checkCredentials(body, allowedKeys) {
  if (!body || Object.keys(body).some(key => !allowedKeys.includes(key)) || typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 80 || !validateEmail(body.email) || !validatePassword(body.password)) throw httpError(400, "Provide only permitted fields, a valid name/email, and a password of 12–72 bytes.");
@@ -34,7 +34,6 @@ export async function updateMe(req, res) {
 export async function updateMyPassword(req, res) {
  const { currentPassword, newPassword } = req.body || {};
  if (Object.keys(req.body || {}).some(key => !["currentPassword", "newPassword"].includes(key)) || typeof currentPassword !== "string" || !validatePassword(newPassword)) throw httpError(400, "Provide the current password and a new password of 12–72 bytes.");
- const { changePassword } = await import("../services/authService.js");
  await changePassword(req.user, currentPassword, newPassword);
  clearAuthCookies(res);
  res.json({ success: true, message: "Password changed. Please log in again on all devices." });

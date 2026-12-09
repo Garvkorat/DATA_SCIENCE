@@ -305,7 +305,7 @@ Run these manual checks in a browser after the backend and MongoDB are running:
 
 The centralized Phase 2 error handler hides database details. All list endpoints use server-side pagination and allowlisted sort keys.
 
-## 12. Scope boundary
+## 13. Scope boundary
 
 - No notification is emitted on lead assignment yet. The architecture describes a Notification Service, but the persistent notification feature belongs to the later Tasks and Notifications module. This phase leaves a clear integration point without claiming delivery.
 - No permanent delete is performed; contacts and leads are soft archived to preserve references and history.

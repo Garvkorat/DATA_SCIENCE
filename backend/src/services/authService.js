@@ -19,7 +19,7 @@ export async function login({ email, password }) {
  const valid = user ? await user.comparePassword(password) : await User.hashPassword(password).then(() => false);
  if (!user || !valid || !user.isActive) throw httpError(401, "Email or password is incorrect.");
  const sessionId = crypto.randomUUID();
- const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+ const expiresAt = new Date(Date.now() + env.jwtExpiresInMs);
  await AuthSession.create({ user: user._id, sessionIdHash: hashSessionId(sessionId), expiresAt });
  return { token: createAccessToken(user._id, sessionId), user: publicUser(user), expiresAt };
 }

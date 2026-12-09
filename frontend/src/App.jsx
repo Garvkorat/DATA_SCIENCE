@@ -46,7 +46,7 @@ export default function App() {
     <Route path="/activities" element={<ActivitiesPage />} />
    </Route>
    <Route element={<RoleGuard allowedRoles={["Admin", "Marketing Manager"]} />}><Route path="/campaigns" element={<CampaignsPage />} /><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage />} /><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route></Route>
-   <Route element={<RoleGuard allowedRoles={["Admin", "Marketing Manager"]} />}><Route path="/campaigns" element={<CampaignsPage />} /><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage />} /><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route></Route>
+   
    <Route element={<RoleGuard allowedRoles={["Admin"]} />}><Route path="/admin/users" element={<AdminUsersPage />} /></Route>
   </Route>
   <Route path="*" element={<main className="container"><h1>Page not found</h1><Link to="/">Go home</Link></main>} />

@@ -245,7 +245,7 @@ Every protected endpoint must apply backend authentication and authorization, va
 
 ### Current repository state
 
-The repository includes the React/Vite frontend, Express API, MongoDB/Mongoose setup, Phase 2 authentication, Phase 3 company management, and Phase 4 contact/lead management on its feature branch. Website activity and the remaining business modules are still future work.
+The repository includes the React/Vite frontend, Express API, MongoDB/Mongoose setup, Phases 1–5 on `main`, and Phase 6 buying-intent scoring on its feature branch. Campaign management, analytics, and the full task/notification workflows remain future work.
 
 ### Prerequisites
 
@@ -301,7 +301,8 @@ These are verification instructions, not evidence that runtime tests have alread
 - [docs/authentication.md](./docs/authentication.md) — Phase 2 authentication architecture, routes, security and tests.
 - [docs/companies.md](./docs/companies.md) — Phase 3 company model, endpoints, access rules, Postman and frontend verification.
 - [docs/contacts-leads.md](./docs/contacts-leads.md) — Phase 4 contact/lead relationships, lifecycle, endpoints, permissions and Postman tests.
-- [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.\n- [docs/intent-scoring.md](./docs/intent-scoring.md) — Phase 6 scoring rules, aggregation, score breakdown, recalculation, notification conditions and tests.
+- [docs/activity-tracking.md](./docs/activity-tracking.md) — Phase 5 event map, ingestion API, idempotency, demo tracker, security and Postman tests.
+- [docs/intent-scoring.md](./docs/intent-scoring.md) — Phase 6 scoring rules, aggregation, score breakdown, recalculation, notification conditions and tests.
 - [Project requirements](https://github.com/Garvkorat/DATA_SCIENCE) — repository containing the project documentation.
 
 ## Development roadmap
@@ -355,7 +356,13 @@ Highlights:
 
 ## Phase 5 — Website Activity and Visitor Tracking
 
-The Phase 5 feature branch adds a public, rate-limited `POST /api/activities` ingestion endpoint, server-owned event weights, unique idempotency keys, pseudonymous visitor/session tracking, simulated optional company association, protected activity history, and a public `/demo` website. The company details page can display its activity timeline. See [docs/activity-tracking.md](./docs/activity-tracking.md).
+Phase 5 added a public, rate-limited `POST /api/activities` ingestion endpoint, server-owned event weights, unique idempotency keys, pseudonymous visitor/session tracking, simulated optional company association, protected activity history, and a public `/demo` website. The company details page can display its activity timeline. See [docs/activity-tracking.md](./docs/activity-tracking.md).
 
-**Important scope boundary:** activity records store backend-calculated point snapshots for the future intent engine. This phase does not update `Company.intentScore` and does not claim to identify real visitors or companies.
-\n\n## Phase 6 — Buying Intent Scoring Engine\n\nThe Phase 6 feature branch adds backend aggregation of saved Activities, exact server-side event weights, a 100-point cap, Low/Medium/High classification, explainable Company score breakdowns, optimistic concurrency protection, automatic recalculation after activity ingestion, a scoped manual recalculation endpoint, and minimal durable high-intent notification persistence. See [docs/intent-scoring.md](./docs/intent-scoring.md).\n\n**Important:** rules-based scoring is not machine learning. Phase 5 demo associations remain simulated; sales notifications are gated on a trusted verified-activity score crossing 70. Full notification history and Socket.IO delivery remain later work.\n
+**Important scope boundary:** Phase 5 stores backend-calculated activity point snapshots and simulated company associations. Phase 6 now consumes those saved activities to calculate `Company.intentScore`; neither phase claims to identify real visitors or companies.
+
+
+## Phase 6 — Buying Intent Scoring Engine
+
+The Phase 6 feature branch adds backend aggregation of saved Activities, exact server-side event weights, a 100-point cap, Low/Medium/High classification, explainable Company score breakdowns, optimistic concurrency protection, automatic recalculation after activity ingestion, a scoped manual recalculation endpoint, and minimal durable high-intent notification persistence. See [docs/intent-scoring.md](./docs/intent-scoring.md).
+
+**Important:** rules-based scoring is not machine learning. Phase 5 demo associations remain simulated; sales notifications are gated on a trusted verified-activity score crossing 70. Full notification history and Socket.IO delivery remain later work.

@@ -17,6 +17,13 @@ export function buildTaskScope(user) {
  if (user.role === "Sales Representative") return { assignedTo: user._id };
  return { _id: null };
 }
+export function canAssignTask(actor, target) {
+ if (!actor || !target || !target.isActive || target.role !== "Sales Representative") return false;
+ if (actor.role === "Admin") return true;
+ if (actor.role === "Sales Manager") return Boolean(actor.teamId) && idOf(actor.teamId) === idOf(target.teamId);
+ if (actor.role === "Sales Representative") return idOf(actor._id) === idOf(target._id);
+ return false;
+}
 export function effectiveTaskStatus(task, now = new Date()) {
  if (task.status !== "Completed" && new Date(task.dueAt).getTime() < now.getTime()) return "Overdue";
  return task.status;
@@ -32,9 +39,8 @@ async function resolveAssignee(user, requestedId) {
  const targetId = requestedId || (user.role === "Sales Representative" ? user._id : null);
  if (!targetId || !mongoose.isValidObjectId(targetId)) throw httpError(400, "Select a valid active Sales Representative.");
  if (user.role === "Sales Representative" && idOf(targetId) !== idOf(user._id)) throw httpError(403, "You can assign tasks only to yourself.");
- const target = await User.findOne({ _id: targetId, isActive: true, role: "Sales Representative" }).select("_id teamId");
- if (!target) throw httpError(400, "The assignee must be an active Sales Representative.");
- if (user.role === "Sales Manager" && (!user.teamId || idOf(target.teamId) !== idOf(user.teamId))) throw httpError(403, "You can assign tasks only to representatives in your team.");
+ const target = await User.findOne({ _id: targetId, isActive: true, role: "Sales Representative" }).select("_id teamId role isActive");
+ if (!target || !canAssignTask(user, target)) throw httpError(403, "You cannot assign tasks to this user.");
  return target;
 }
 async function resolveLinks(user, companyId, leadId) {

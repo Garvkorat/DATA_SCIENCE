@@ -1,6 +1,11 @@
+process.env.MONGODB_URI ||= "mongodb://127.0.0.1:27017/marketpulse-test";
+process.env.JWT_SECRET ||= "test_only_secret_value_which_is_long_enough_123456789";
+process.env.CLIENT_ORIGIN ||= "http://localhost:5173";
+const { createCsrfToken, safeEqual, hashSessionId, createAccessToken, verifyAccessToken } = await import("../src/utils/auth.js");
+const { validateEmail, validatePassword } = await import("../src/middleware/validate.js");
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCsrfToken, safeEqual, hashSessionId, createAccessToken, verifyAccessToken } from "../src/utils/auth.js";
 test("CSRF tokens are random and safely compared", () => { const a = createCsrfToken(), b = createCsrfToken(); assert.notEqual(a, b); assert.equal(safeEqual(a, a), true); assert.equal(safeEqual(a, b), false); assert.equal(safeEqual(a, undefined), false); });
 test("session IDs are stored as one-way SHA-256 hashes", () => { assert.equal(hashSessionId("session").length, 64); assert.notEqual(hashSessionId("session"), "session"); });
 test("JWT contains signed subject/session claims", () => { const token = createAccessToken("507f1f77bcf86cd799439011", "session-id"); const decoded = verifyAccessToken(token); assert.equal(decoded.sub, "507f1f77bcf86cd799439011"); assert.equal(decoded.sid, "session-id"); });
+test("email and password validation rejects malformed inputs", () => { assert.equal(validateEmail("not-an-email"), false); assert.equal(validateEmail("a@b.com"), true); assert.equal(validatePassword("short"), false); assert.equal(validatePassword("this is long enough"), true); assert.equal(validatePassword("😀".repeat(20)), false); });

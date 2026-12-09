@@ -373,3 +373,10 @@ The Phase 6 feature branch adds backend aggregation of saved Activities, exact s
 ## Phase 8 — Task Management & Notifications
 
 Phase 8 adds role-scoped tasks linked to companies/leads, assignment validation, due dates, derived overdue status, persistent notifications, REST history/unread APIs and authenticated Socket.IO delivery. Notifications are stored before realtime emission; offline users recover them through REST. The implementation is committed on its feature branch and awaits local verification. See [docs/task-notifications.md](./docs/task-notifications.md).
+
+
+## Phase 9 — Analytics Dashboard
+
+Phase 9 adds a live, role-scoped dashboard backed by MongoDB aggregation pipelines. It calculates company/contact/lead totals, verified high-intent accounts, active campaigns, converted leads, conversion rate and current open pipeline. The React dashboard includes date-range filters, KPI cards, Recharts visualizations, and loading/empty/error states. See [docs/analytics-dashboard.md](./docs/analytics-dashboard.md).
+
+**Important:** dashboard totals are not hardcoded. High-intent accounts use verified intent score >=70 (simulated activity excluded); conversion rate is Converted / (Converted + Lost); open pipeline is a current snapshot of visible open leads. Metrics unavailable to a role are returned as null. Phase 9 implementation is on its feature branch and awaits local verification.

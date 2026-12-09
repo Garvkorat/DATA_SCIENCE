@@ -270,7 +270,24 @@ Authenticate using the Phase 2 login flow and preserve cookies. Obtain the CSRF 
 13. List leads with limit 101 or unknown sort field → 400.
 14. Archive lead → 200; no hard deletion.
 
-## 11. Edge cases and safe errors
+## 11. Frontend verification checklist
+
+Run these manual checks in a browser after the backend and MongoDB are running:
+
+- [ ] Admin can list contacts/leads, create records, select an assignee and reassign an open lead.
+- [ ] Sales Manager sees only team-scoped contacts/leads and only their team's active representatives in assignment selectors.
+- [ ] Sales Representative sees only contacts for owned companies and leads assigned to self; the assignment control is not shown.
+- [ ] Marketing Manager is redirected away from the private Contacts and Leads routes.
+- [ ] Create a contact from a company, open its details, edit it, and archive it.
+- [ ] Create a lead by selecting a company and then a contact from that same company.
+- [ ] Confirm the form requires an assignee for Admin and Sales Manager, while a Sales Representative is self-assigned.
+- [ ] Move a lead through every valid stage and confirm the history refreshes with actor and timestamp.
+- [ ] Attempt an invalid stage jump and confirm the UI displays the server error without changing the stage.
+- [ ] Reassign an open lead and confirm the assigned representative updates after refresh.
+- [ ] Add Call, Email, Meeting, Note and Demo interactions; confirm history appears newest first.
+- [ ] Check loading, empty, success and error states, keyboard focus, and mobile horizontal table scrolling.
+
+## 12. Edge cases and safe errors
 
 | Case | Result |
 |---|---|

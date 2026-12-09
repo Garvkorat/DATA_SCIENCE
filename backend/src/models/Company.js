@@ -8,7 +8,7 @@ const companySchema = new mongoose.Schema({
  website: { type: String, trim: true, maxlength: 253, default: "" },
  industry: { type: String, trim: true, maxlength: 80, default: "" },
  location: { type: String, trim: true, maxlength: 120, default: "" },
- employeeCount: { type: Number, min: 0, max: 100000000, validate: Number.isInteger, default: null },
+ employeeCount: { type: Number, min: 0, max: 100000000, validate: value => value == null || Number.isInteger(value), default: null },
  annualRevenue: { type: Number, min: 0, max: Number.MAX_SAFE_INTEGER, default: null },
  companySize: { type: String, enum: COMPANY_SIZES, default: "Startup" },
  accountStatus: { type: String, enum: ACCOUNT_STATUSES, default: "Prospect", index: true },

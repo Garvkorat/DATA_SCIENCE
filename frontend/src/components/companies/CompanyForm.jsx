@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { createCompany, fetchCompany, updateCompany } from "../../services/companyService.js";
+import { createCompany, fetchAssignableOwners, fetchCompany, updateCompany } from "../../services/companyService.js";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { ACCOUNT_STATUSES, COMPANY_SIZES } from "../../constants/companyOptions.js";
 
-const blank = { name: "", website: "", industry: "", location: "", employeeCount: "", annualRevenue: "", companySize: "Startup", accountStatus: "Prospect" };
+const blank = { name: "", website: "", industry: "", location: "", employeeCount: "", annualRevenue: "", companySize: "Startup", accountStatus: "Prospect", ownerUserId: "" };
 export default function CompanyForm() {
- const { companyId } = useParams(), navigate = useNavigate(), editing = Boolean(companyId);
- const [form, setForm] = useState(blank), [loading, setLoading] = useState(editing), [busy, setBusy] = useState(false), [error, setError] = useState(""), [message, setMessage] = useState("");
+ const { companyId } = useParams(), navigate = useNavigate(), editing = Boolean(companyId), { user } = useAuth();
+ const [form, setForm] = useState(blank), [loading, setLoading] = useState(editing), [busy, setBusy] = useState(false), [error, setError] = useState(""), [message, setMessage] = useState(""), [owners, setOwners] = useState([]), [ownersError, setOwnersError] = useState("");
+ useEffect(() => {
+  if (!["Admin", "Sales Manager"].includes(user?.role)) return;
+  let active = true;
+  fetchAssignableOwners().then(data => { if (active) setOwners(data); }).catch(err => { if (active) setOwnersError(err.response?.data?.message || "Unable to load team members."); });
+  return () => { active = false; };
+ }, [user?.role]);
  useEffect(() => {
   if (!editing) return;
   let active = true;
@@ -19,6 +26,7 @@ export default function CompanyForm() {
  async function submit(event) {
   event.preventDefault(); setBusy(true); setError(""); setMessage("");
   const payload = { ...form, employeeCount: form.employeeCount === "" ? null : Number(form.employeeCount), annualRevenue: form.annualRevenue === "" ? null : Number(form.annualRevenue) };
+  if (!payload.ownerUserId) delete payload.ownerUserId;
   try {
    const saved = editing ? await updateCompany(companyId, payload) : await createCompany(payload);
    setMessage(editing ? "Company updated successfully." : "Company created successfully.");
@@ -39,6 +47,7 @@ export default function CompanyForm() {
    <label>Annual revenue (numeric estimate)<input name="annualRevenue" type="number" min="0" step="0.01" value={form.annualRevenue} onChange={change} /></label>
    <label>Company size<select name="companySize" value={form.companySize} onChange={change}>{COMPANY_SIZES.map(value => <option key={value}>{value}</option>)}</select></label>
    <label>Account status<select name="accountStatus" value={form.accountStatus} onChange={change}>{ACCOUNT_STATUSES.map(value => <option key={value}>{value}</option>)}</select></label>
+   {["Admin", "Sales Manager"].includes(user?.role) && <label>Assign owner<select name="ownerUserId" value={form.ownerUserId} onChange={change}><option value="">{editing ? "Keep current owner" : "Assign to me"}</option>{owners.map(owner => <option key={owner._id} value={owner._id}>{owner.name} ({owner.email})</option>)}</select>{ownersError && <small className="error">{ownersError}</small>}</label>}
    <div className="form-actions"><button disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Create company"}</button><button type="button" className="secondary-button" disabled={busy} onClick={() => navigate(-1)}>Cancel</button></div>
   </form>
  </main>;

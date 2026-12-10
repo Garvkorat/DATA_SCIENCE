@@ -17,6 +17,11 @@ test("task visibility is restricted by role",()=>{
  assert.deepEqual(buildTaskScope({role:"Sales Representative",_id:id}),{assignedTo:id});
  assert.deepEqual(buildTaskScope({role:"Marketing Manager",_id:id}),{_id:null});
 });
+test("an assigned lead permits its representative to link a task to that lead company only",()=>{
+ const representative={role:"Sales Representative",_id:"rep-b"};
+ assert.deepEqual(buildTaskCompanyScope(representative,{company:"company-owned-by-rep-a"}),{_id:"company-owned-by-rep-a"});
+ assert.deepEqual(buildTaskCompanyScope(representative,null),{ownerUser:"rep-b"});
+});
 test("Overdue is derived and completed tasks never become overdue",()=>{
  const now=new Date("2026-12-09T12:00:00.000Z");
  assert.equal(effectiveTaskStatus({status:"Pending",dueAt:"2026-12-09T11:00:00.000Z"},now),"Overdue");

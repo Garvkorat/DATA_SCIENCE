@@ -7,7 +7,16 @@ import AuthSession from "../models/AuthSession.js";
 import Team from "../models/Team.js";
 import { validateEmail, validatePassword } from "../middleware/validate.js";
 import { disconnectUserSession, disconnectUserSockets } from "../config/socket.js";
-const cookieBase = { httpOnly: true, secure: env.nodeEnv === "production", sameSite: "strict", path: "/" };
+
+// Render hosts the web app and API on separate subdomains. In production,
+// SameSite=None is required for the browser to send the API cookies on
+// credentialed cross-origin requests. Secure is mandatory with SameSite=None.
+const cookieBase = {
+ httpOnly: true,
+ secure: env.nodeEnv === "production",
+ sameSite: env.nodeEnv === "production" ? "none" : "strict",
+ path: "/"
+};
 function setAuthCookies(res, token) { res.cookie("mp_access", token, { ...cookieBase, maxAge: env.jwtExpiresInMs }); }
 function clearAuthCookies(res) { res.clearCookie("mp_access", cookieBase); res.clearCookie("mp_csrf", { ...cookieBase, httpOnly: false }); }
 function checkCredentials(body, allowedKeys) {

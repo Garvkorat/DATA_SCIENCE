@@ -10,6 +10,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import AdminUsersPage from "./pages/AdminUsersPage.jsx";
+import TeamsPage from "./pages/TeamsPage.jsx";
 import CompaniesPage from "./pages/CompaniesPage.jsx";
 import CompanyDetailsPage from "./pages/CompanyDetailsPage.jsx";
 import CompanyForm from "./components/companies/CompanyForm.jsx";
@@ -62,6 +63,6 @@ export default function App(){return <AuthProvider><Routes>
 <Route path="/leads" element={<LeadsPage/>}/><Route path="/leads/new" element={<LeadForm/>}/><Route path="/leads/:leadId" element={<LeadDetailsPage/>}/><Route path="/leads/:leadId/edit" element={<LeadForm/>}/><Route path="/activities" element={<ActivitiesPage/>}/><Route path="/tasks" element={<TasksPage/>}/><Route path="/tasks/:taskId" element={<TaskDetailsPage/>}/>
 </Route><Route element={<RoleGuard allowedRoles={["Admin","Marketing Manager"]}/>}>
 <Route path="/campaigns" element={<CampaignsPage/>}/><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]}/> }><Route index element={<CampaignForm/>}/></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage/>}/><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]}/> }><Route index element={<CampaignForm/>}/></Route>
-</Route><Route element={<RoleGuard allowedRoles={["Admin"]}/> }><Route path="/admin/users" element={<AdminUsersPage/>}/></Route>
+</Route><Route element={<RoleGuard allowedRoles={["Admin"]}/> }><Route path="/admin/users" element={<AdminUsersPage/>}/><Route path="/admin/teams" element={<TeamsPage/>}/></Route>
 </Route></Route><Route path="*" element={<main className="container"><h1>Page not found</h1><Link to="/">Go home</Link></main>}/>
 </Routes></AuthProvider>}

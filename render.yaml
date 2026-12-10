@@ -18,7 +18,7 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: CLIENT_ORIGIN
-        value: https://marketpulse-web.onrender.com
+        value: https://marketpulse-web-jlnf.onrender.com
       - key: PUBLIC_REGISTRATION_ENABLED
         value: "false"
 
@@ -31,7 +31,7 @@ services:
     autoDeployTrigger: checksPass
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://marketpulse-api.onrender.com/api
+        value: https://marketpulse-api-jlnf.onrender.com/api
     routes:
       - type: rewrite
         source: /*

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import NotificationBell from "./notifications/NotificationBell.jsx";
 
@@ -67,19 +67,8 @@ export default function AppShell() {
         <div className="topbar-heading"><span>WORKSPACE</span><strong>{pageTitle}</strong></div>
         <div className="topbar-actions"><span className="topbar-date">Sales intelligence at a glance</span><NotificationBell/><span className="topbar-avatar" title={user?.name || "User"}>{initials}</span></div>
       </header>
-      <main className="app-content"><div className="app-content-inner"><div className="mobile-page-context">{pageTitle}</div><OutletFallback /></div></main>
+      <main className="app-content"><div className="app-content-inner"><div className="mobile-page-context">{pageTitle}</div><Outlet /></div></main>
     </div>
   </div>;
 }
 
-function OutletFallback() {
-  const { Outlet } = requireRouter();
-  return <Outlet />;
-}
-
-function requireRouter() {
-  return { Outlet: requireOutlet };
-}
-function requireOutlet() {
-  return null;
-}

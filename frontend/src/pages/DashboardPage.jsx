@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "../context/AuthContext.jsx";
-import NotificationBell from "../components/notifications/NotificationBell.jsx";
 import { getDashboardAnalytics } from "../services/analyticsService.js";
 
 const dateInput = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -21,7 +20,7 @@ function ChartPanel({ title, description, children, empty }) {
 }
 
 export default function DashboardPage() {
-  const { user, logout } = useAuth(), navigate = useNavigate();
+  const { user } = useAuth();
   const [startDate, setStartDate] = useState(initialStart);
   const [endDate, setEndDate] = useState(initialEnd);
   const [state, setState] = useState({ loading: true, data: null, error: "" });
@@ -35,8 +34,6 @@ export default function DashboardPage() {
     }
   }, [startDate, endDate]);
   useEffect(() => { load(); }, [load]);
-  async function signOut() { try { await logout(); } catch {} finally { navigate("/login", { replace: true }); } }
-
   const data = state.data, metrics = data?.metrics;
   const stages = data?.charts?.leadStages || [], monthly = data?.charts?.leadsByMonth || [], intent = data?.charts?.intentDistribution || [];
   const industries = data?.charts?.companiesByIndustry || [];
@@ -54,7 +51,6 @@ export default function DashboardPage() {
   return <main className="wide-container">
     <header className="page-heading analytics-page-heading">
       <div><p className="eyebrow">MARKETPULSE WORKSPACE</p><h1>Analytics Dashboard</h1><p className="intro">Welcome, {user.name}. Dashboard metrics are calculated from persisted MarketPulse records.</p><small>Signed in as {user.role}</small></div>
-      <div className="analytics-header-actions"><NotificationBell/><button className="secondary-button" onClick={signOut}>Log out</button></div>
     </header>
 
     <section className="analytics-filter-panel" aria-label="Dashboard date range">

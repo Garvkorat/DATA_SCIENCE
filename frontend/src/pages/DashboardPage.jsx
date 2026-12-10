@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "../context/AuthContext.jsx";
-import NotificationBell from "../components/notifications/NotificationBell.jsx";
 import { getDashboardAnalytics } from "../services/analyticsService.js";
 
 const dateInput = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -21,7 +20,7 @@ function ChartPanel({ title, description, children, empty }) {
 }
 
 export default function DashboardPage() {
-  const { user, logout } = useAuth(), navigate = useNavigate();
+  const { user } = useAuth();
   const [startDate, setStartDate] = useState(initialStart);
   const [endDate, setEndDate] = useState(initialEnd);
   const [state, setState] = useState({ loading: true, data: null, error: "" });
@@ -35,18 +34,23 @@ export default function DashboardPage() {
     }
   }, [startDate, endDate]);
   useEffect(() => { load(); }, [load]);
-  async function signOut() { try { await logout(); } catch {} finally { navigate("/login", { replace: true }); } }
-
   const data = state.data, metrics = data?.metrics;
   const stages = data?.charts?.leadStages || [], monthly = data?.charts?.leadsByMonth || [], intent = data?.charts?.intentDistribution || [];
+  const industries = data?.charts?.companiesByIndustry || [];
+  const campaigns = data?.charts?.campaignPerformance || [];
+  const highIntent = data?.charts?.highIntentCompanies || [];
+  const representatives = data?.charts?.salesRepresentativePerformance || [];
   const stageHasData = useMemo(() => stages.length > 0, [stages]);
   const monthlyHasData = useMemo(() => monthly.length > 0, [monthly]);
   const intentHasData = useMemo(() => intent.length > 0, [intent]);
+  const industryHasData = useMemo(() => industries.length > 0, [industries]);
+  const campaignHasData = useMemo(() => campaigns.length > 0, [campaigns]);
+  const highIntentHasData = useMemo(() => highIntent.length > 0, [highIntent]);
+  const representativeHasData = useMemo(() => representatives.length > 0, [representatives]);
 
   return <main className="wide-container">
     <header className="page-heading analytics-page-heading">
       <div><p className="eyebrow">MARKETPULSE WORKSPACE</p><h1>Analytics Dashboard</h1><p className="intro">Welcome, {user.name}. Dashboard metrics are calculated from persisted MarketPulse records.</p><small>Signed in as {user.role}</small></div>
-      <div className="analytics-header-actions"><NotificationBell/><button className="secondary-button" onClick={signOut}>Log out</button></div>
     </header>
 
     <section className="analytics-filter-panel" aria-label="Dashboard date range">
@@ -87,6 +91,18 @@ export default function DashboardPage() {
         <ChartPanel title="Company intent categories" description="Persisted intent category distribution for companies created in the selected period." empty={!intentHasData}>
           <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={intent} dataKey="companies" nameKey="category" cx="50%" cy="50%" outerRadius={100} label>{intent.map((entry,index)=><Cell key={entry.category} fill={palette[index%palette.length]}/>)}</Pie><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Legend/></PieChart></ResponsiveContainer></div>
         </ChartPanel>
+        <ChartPanel title="Companies by industry" description="Top industries among visible companies created in the selected period." empty={!industryHasData}>
+          <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={industries} layout="vertical"><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis type="number" allowDecimals={false} stroke="#9aabc2"/><YAxis type="category" dataKey="industry" width={110} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Bar dataKey="companies" name="Companies" fill="#8aa8ff" radius={[0,6,6,0]}/></BarChart></ResponsiveContainer></div>
+        </ChartPanel>
+        {data.visibility.campaigns && <ChartPanel title="Campaign performance" description="Active audience size and converted leads for campaigns overlapping the selected period." empty={!campaignHasData}>
+          <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={campaigns}><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis dataKey="campaign" stroke="#9aabc2"/><YAxis allowDecimals={false} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Legend/><Bar dataKey="targetCompanies" name="Target companies" fill="#65d6c4" radius={[5,5,0,0]}/><Bar dataKey="convertedLeads" name="Converted leads" fill="#e3a84d" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div>
+        </ChartPanel>}
+        <ChartPanel title="High-intent companies" description="Top visible accounts by verified buying-intent score; simulated activity is excluded." empty={!highIntentHasData}>
+          <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={highIntent} layout="vertical"><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis type="number" domain={[0,100]} stroke="#9aabc2"/><YAxis type="category" dataKey="company" width={130} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Bar dataKey="verifiedScore" name="Verified intent score" fill="#c18cff" radius={[0,6,6,0]}/></BarChart></ResponsiveContainer></div>
+        </ChartPanel>
+        {data.visibility.contactsAndLeads && <ChartPanel title="Sales representative performance" description="Lead volume and conversions for representatives visible to your role." empty={!representativeHasData}>
+          <div className="analytics-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={representatives}><CartesianGrid strokeDasharray="3 3" stroke="#33445d"/><XAxis dataKey="representative" stroke="#9aabc2"/><YAxis allowDecimals={false} stroke="#9aabc2"/><Tooltip contentStyle={{ background: "#172438", border: "1px solid #52647d", borderRadius: 8 }}/><Legend/><Bar dataKey="totalLeads" name="Total leads" fill="#8aa8ff" radius={[5,5,0,0]}/><Bar dataKey="convertedLeads" name="Converted leads" fill="#65d6c4" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div>
+        </ChartPanel>}
       </section>
       <section className="analytics-definition-panel"><h2>How these metrics are calculated</h2><ul>
         <li><strong>High intent:</strong> persisted verified activity score of 70 or more. Simulated activity points are excluded.</li>

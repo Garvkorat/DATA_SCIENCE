@@ -388,3 +388,39 @@ Phase 10 is complete only when:
 9. Known limitations are documented and accepted by the project owner.
 
 **Current Phase 10 status:** audit and CI workflow prepared; backend test suite and frontend production build passed in GitHub Actions. MongoDB integration, four-role HTTP isolation, browser/Socket.IO E2E, identified fixes, deployment and production acceptance remain pending. Do not label the application production-ready yet.
+
+
+## 15. Follow-up engineering changes in deployment PR #18
+
+**Updated:** 2026-12-10. This section records source changes made after the static audit above. It does not replace the runtime acceptance requirements or certify production readiness.
+
+- Added a Team Mongoose model and Admin-only Team API/UI for create, update, activate/deactivate and Sales Manager/Representative membership management.
+- Team member reassignment/removal updates the member's owned/assigned Company, Contact, Lead and Task `teamId` scopes in one MongoDB transaction to avoid stale team visibility.
+- Fixed assigned-lead task linking: a representative who can access a lead can create a task linked to that lead's company without gaining broader company-list/detail access.
+- Added focused unit/schema coverage for Team membership rules and the assigned-lead task-scope regression.
+- Split process liveness (`/api/health/live`) from database readiness (`/api/health/ready`); readiness returns HTTP 503 while MongoDB is disconnected. Render's backend health check now uses the readiness path.
+- Expanded analytics API datasets and dashboard charts to cover companies by industry, campaign performance, high-intent companies and sales-representative performance in addition to lead stages and monthly lead creation.
+- Added the requirement traceability matrix, database design, API reference and Postman collection.
+
+### Verification after these changes
+
+- GitHub Actions CI is triggered by PR #18 updates. Its latest result must be checked before merge.
+- The changes have not been verified against a live MongoDB integration fixture, browser session, or Socket.IO runtime in this environment.
+- Atlas access-list configuration, first-admin bootstrap, live API smoke tests, browser cookie/CSRF verification and production acceptance remain pending.
+- The baseline lockfile gap and durable notification outbox/retry gap remain open.
+
+**Updated release decision: NOT READY FOR PRODUCTION until CI is green and the remaining integration/security/deployment acceptance gates are completed.**
+
+
+### Dependency security follow-up (2026-12-10)
+
+- Updated backend Mongoose to 9.13.4 and refreshed Socket.IO/Engine.IO dependencies; updated the frontend Socket.IO client and WebSocket dependencies.
+- Updated the backend development watcher and minimatch override to patched releases.
+- Added CI dependency-audit reporting and a gate that fails for any high or critical npm advisory.
+- The successful CI audit after these dependency updates reported **0 low, 0 moderate, 0 high and 0 critical** vulnerabilities in both backend and frontend dependency resolutions.
+- Package lockfiles are still absent from the repository, so dependency resolution is not yet fully reproducible. Commit reviewed lockfiles before production release.
+
+
+### Final CI rerun after dependency updates
+
+On the latest successful CI run for this branch, backend tests reported **90 passed / 0 failed**, the frontend production build passed, and both dependency audits reported **0 low / 0 moderate / 0 high / 0 critical**. The workflow now fails when any high or critical dependency advisory is detected.

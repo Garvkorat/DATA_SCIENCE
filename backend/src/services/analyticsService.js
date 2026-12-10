@@ -20,14 +20,73 @@ function leadAnalyticsPipeline(filter) {
         _id: null,
         total: { $sum: 1 },
         converted: { $sum: { $cond: [{ $eq: ["$status", "Converted"] }, 1, 0] } },
-        lost: { $sum: { $cond: [{ $eq: ["$status", "Lost"] }, 1, 0] } },
+        lost: { $sum: { $cond: [{ $eq: ["$status", "Lost"] }, 1, 0] } }
       } }],
       stages: [{ $group: { _id: "$status", count: { $sum: 1 }, value: { $sum: { $ifNull: ["$estimatedValue", 0] } } } }, { $sort: { _id: 1 } }],
       monthly: [
         { $group: { _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } }, count: { $sum: 1 } } },
         { $sort: { _id: 1 } }
+      ],
+      representatives: [
+        { $group: {
+          _id: "$assignedTo",
+          totalLeads: { $sum: 1 },
+          convertedLeads: { $sum: { $cond: [{ $eq: ["$status", "Converted"] }, 1, 0] } }
+        } },
+        { $lookup: { from: "users", localField: "_id", foreignField: "_id", as: "representative" } },
+        { $unwind: "$representative" },
+        { $project: { _id: 0, representative: "$representative.name", totalLeads: 1, convertedLeads: 1 } },
+        { $sort: { convertedLeads: -1, totalLeads: -1, representative: 1 } },
+        { $limit: 10 }
       ]
     } }
+  ];
+}
+
+function campaignPerformancePipeline(user, range) {
+  return [
+    { $match: {
+      ...(user.role === "Marketing Manager" ? { createdBy: user._id } : {}),
+      startsAt: { $lte: range.endDate },
+      endsAt: { $gte: range.startDate }
+    } },
+    { $lookup: {
+      from: "campaignaccounts",
+      let: { campaignId: "$_id" },
+      pipeline: [
+        { $match: { $expr: { $and: [{ $eq: ["$campaign", "$$campaignId"] }, { $eq: ["$status", "Active"] }] } } },
+        { $count: "count" }
+      ],
+      as: "audience"
+    } },
+    { $lookup: {
+      from: "leads",
+      let: { campaignId: "$_id" },
+      pipeline: [
+        { $match: { $expr: { $and: [{ $eq: ["$campaign", "$$campaignId"] }, { $eq: ["$isArchived", false] }] } } },
+        { $group: {
+          _id: null,
+          total: { $sum: 1 },
+          converted: { $sum: { $cond: [{ $eq: ["$status", "Converted"] }, 1, 0] } }
+        } }
+      ],
+      as: "leadStats"
+    } },
+    { $project: {
+      _id: 0,
+      campaign: "$name",
+      status: 1,
+      targetCompanies: { $ifNull: [{ $arrayElemAt: ["$audience.count", 0] }, 0] },
+      totalLeads: { $ifNull: [{ $arrayElemAt: ["$leadStats.total", 0] }, 0] },
+      convertedLeads: { $ifNull: [{ $arrayElemAt: ["$leadStats.converted", 0] }, 0] }
+    } },
+    { $addFields: {
+      conversionRate: {
+        $cond: [{ $gt: ["$totalLeads", 0] }, { $multiply: [{ $divide: ["$convertedLeads", "$totalLeads"] }, 100] }, 0]
+      }
+    } },
+    { $sort: { targetCompanies: -1, campaign: 1 } },
+    { $limit: 10 }
   ];
 }
 
@@ -47,7 +106,8 @@ export async function getDashboardAnalytics(user, query = {}) {
       { $facet: {
         totals: [{ $count: "count" }],
         intent: [{ $match: { "intentScoreBreakdown.verifiedScore": { $gte: 70 } } }, { $count: "count" }],
-        intentDistribution: [{ $group: { _id: "$intentCategory", count: { $sum: 1 } } }, { $sort: { _id: 1 } }]
+        intentDistribution: [{ $group: { _id: "$intentCategory", count: { $sum: 1 } } }, { $sort: { _id: 1 } }],
+        industries: [{ $group: { _id: { $ifNull: ["$industry", "Unspecified"] }, count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }, { $limit: 10 }]
       } }
     ]),
     canSeeSales
@@ -67,16 +127,22 @@ export async function getDashboardAnalytics(user, query = {}) {
           { $count: "count" }
         ])
       : Promise.resolve(null),
-    // Current open pipeline is a point-in-time value, restricted to leads visible to this user.
     canSeeSales
       ? Lead.aggregate([
           { $match: { ...buildLeadScope(user), isArchived: false, status: { $nin: ["Converted", "Lost"] } } },
           { $group: { _id: null, value: { $sum: { $ifNull: ["$estimatedValue", 0] } }, valuedLeads: { $sum: { $cond: [{ $ne: ["$estimatedValue", null] }, 1, 0] } } } }
         ])
-      : Promise.resolve(null)
+      : Promise.resolve(null),
+    Company.aggregate([
+      { $match: { ...buildCompanyScope(user), isArchived: false, "intentScoreBreakdown.verifiedScore": { $gte: 70 } } },
+      { $project: { _id: 0, company: "$name", industry: 1, verifiedScore: "$intentScoreBreakdown.verifiedScore" } },
+      { $sort: { verifiedScore: -1, company: 1 } },
+      { $limit: 10 }
+    ]),
+    canSeeMarketing ? Campaign.aggregate(campaignPerformancePipeline(user, range)) : Promise.resolve(null)
   ];
 
-  const [companyRows, contactRows, leadRows, campaignRows, pipelineRows] = await Promise.all(jobs);
+  const [companyRows, contactRows, leadRows, campaignRows, pipelineRows, highIntentRows, campaignPerformanceRows] = await Promise.all(jobs);
   const company = companyRows[0] || {};
   const companyCount = company.totals?.[0]?.count || 0;
   const highIntentCount = company.intent?.[0]?.count || 0;
@@ -118,7 +184,11 @@ export async function getDashboardAnalytics(user, query = {}) {
     charts: {
       leadStages: (lead.stages || []).map(row => ({ stage: row._id, count: row.count, estimatedValue: row.value })),
       leadsByMonth: (lead.monthly || []).map(row => ({ month: row._id, leads: row.count })),
-      intentDistribution: (company.intentDistribution || []).map(row => ({ category: row._id, companies: row.count }))
+      intentDistribution: (company.intentDistribution || []).map(row => ({ category: row._id, companies: row.count })),
+      companiesByIndustry: (company.industries || []).map(row => ({ industry: row._id, companies: row.count })),
+      highIntentCompanies: highIntentRows,
+      campaignPerformance: campaignPerformanceRows || [],
+      salesRepresentativePerformance: (lead.representatives || []).map(row => row)
     },
     pipeline: pipelineRows === null ? null : {
       estimatedValue: pipeline.value || 0,

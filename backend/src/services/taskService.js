@@ -43,6 +43,12 @@ async function resolveAssignee(user, requestedId) {
  if (!target || !canAssignTask(user, target)) throw httpError(403, "You cannot assign tasks to this user.");
  return target;
 }
+export function buildTaskCompanyScope(user, lead) {
+ // An authorized lead grants access to its linked company for this task only.
+ // This does not widen the representative's general company-list or detail scope.
+ return lead ? { _id: lead.company } : buildCompanyScope(user);
+}
+
 async function resolveLinks(user, companyId, leadId) {
  if (!companyId && !leadId) throw httpError(400, "Link the task to a company or a lead.");
  let company = null, lead = null;
@@ -53,7 +59,7 @@ async function resolveLinks(user, companyId, leadId) {
  }
  const resolvedCompanyId = companyId || lead?.company;
  if (!mongoose.isValidObjectId(resolvedCompanyId)) throw httpError(400, "Invalid company ID.");
- company = await Company.findOne({ _id: resolvedCompanyId, ...buildCompanyScope(user), isArchived: false }).select("_id teamId");
+ company = await Company.findOne({ _id: resolvedCompanyId, ...buildTaskCompanyScope(user, lead), isArchived: false }).select("_id teamId");
  if (!company) throw httpError(404, "Company not found or not accessible.");
  if (lead && idOf(lead.company) !== idOf(company._id)) throw httpError(400, "The selected lead does not belong to the selected company.");
  return { company: company._id, lead: lead?._id || null, teamId: lead?.teamId || company.teamId || null };

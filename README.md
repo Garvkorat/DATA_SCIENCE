@@ -387,3 +387,25 @@ Phase 9 adds a live, role-scoped dashboard backed by MongoDB aggregation pipelin
 The Phase 10 audit and CI workflow are being prepared on `feature/phase-10-qa-deployment`. Read [docs/phase-10-quality-and-deployment-audit.md](./docs/phase-10-quality-and-deployment-audit.md) for the phase-wise review, test matrix, security findings, environment configuration, deployment sequence and Definition of Done.
 
 **Release status:** Not production-ready until CI, MongoDB integration, four-role authorization, end-to-end workflows, browser/Socket.IO checks and production smoke tests pass. The current audit has not executed runtime tests.
+
+
+## Requirements and Engineering Deliverables
+
+The supplied project brief is tracked in the [requirements traceability matrix](./docs/requirements-traceability-matrix.md). Additional engineering documents:
+
+- [System architecture](./architecture.md)
+- [Implementation rules](./implementation.md)
+- [Database design](./docs/database-design.md)
+- [API reference](./docs/api-reference.md)
+- [Postman collection](./postman/MarketPulse.postman_collection.json)
+- [Phase 10 quality and deployment audit](./docs/phase-10-quality-and-deployment-audit.md)
+
+### Admin team management
+
+Admins can manage sales teams at `/admin/teams`. Assign active Sales Managers and Sales Representatives to teams; membership updates synchronize the team scope of their owned/assigned CRM records. A team cannot be deactivated while active members remain assigned.
+
+### Deployment status
+
+The Render Blueprint is maintained in `render.yaml`. The API readiness endpoint `/api/health/ready` returns HTTP 503 until MongoDB is connected; `/api/health/live` checks process liveness only. The Render setup is a staging deployment until Atlas network access, first-admin bootstrap, browser cookie/CSRF, Socket.IO and production smoke checks are complete.
+
+**Important limitation:** demo website visitor-to-company associations are simulated and do not verify real-world buyer identity. AI extensions in the project brief are optional and are not part of the eight mandatory core modules.

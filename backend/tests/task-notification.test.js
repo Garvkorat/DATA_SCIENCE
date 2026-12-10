@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 const { default: Task, TASK_STATUSES } = await import("../src/models/Task.js");
 const { default: Notification, NOTIFICATION_TYPES } = await import("../src/models/Notification.js");
-const { buildTaskScope, effectiveTaskStatus, canAssignTask } = await import("../src/services/taskService.js");
+const { buildTaskScope, buildTaskCompanyScope, effectiveTaskStatus, canAssignTask } = await import("../src/services/taskService.js");
 const { validateTaskBody, validateTaskQuery, validateTaskStatusBody } = await import("../src/middleware/validateTask.js");
 const { validateNotificationQuery } = await import("../src/middleware/validateNotification.js");
 const { safeNotificationPayload } = await import("../src/services/notificationService.js");
@@ -16,6 +16,11 @@ test("task visibility is restricted by role",()=>{
  assert.deepEqual(buildTaskScope({role:"Sales Manager",teamId:id}),{teamId:id});
  assert.deepEqual(buildTaskScope({role:"Sales Representative",_id:id}),{assignedTo:id});
  assert.deepEqual(buildTaskScope({role:"Marketing Manager",_id:id}),{_id:null});
+});
+test("an assigned lead permits its representative to link a task to that lead company only",()=>{
+ const representative={role:"Sales Representative",_id:"rep-b"};
+ assert.deepEqual(buildTaskCompanyScope(representative,{company:"company-owned-by-rep-a"}),{_id:"company-owned-by-rep-a"});
+ assert.deepEqual(buildTaskCompanyScope(representative,null),{ownerUser:"rep-b"});
 });
 test("Overdue is derived and completed tasks never become overdue",()=>{
  const now=new Date("2026-12-09T12:00:00.000Z");

@@ -419,3 +419,8 @@ Phase 10 is complete only when:
 - Added CI dependency-audit reporting and a gate that fails for any high or critical npm advisory.
 - The successful CI audit after these dependency updates reported **0 low, 0 moderate, 0 high and 0 critical** vulnerabilities in both backend and frontend dependency resolutions.
 - Package lockfiles are still absent from the repository, so dependency resolution is not yet fully reproducible. Commit reviewed lockfiles before production release.
+
+
+### Final CI rerun after dependency updates
+
+On the latest successful CI run for this branch, backend tests reported **90 passed / 0 failed**, the frontend production build passed, and both dependency audits reported **0 low / 0 moderate / 0 high / 0 critical**. The workflow now fails when any high or critical dependency advisory is detected.

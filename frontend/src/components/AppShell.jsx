@@ -20,7 +20,8 @@ const sections = [
     { to: "/demo", label: "Demo website", icon: "↗" }
   ]},
   { title: "ADMINISTRATION", links: [
-    { to: "/admin/users", label: "User management", icon: "♙", roles: ["Admin"] }
+    { to: "/admin/users", label: "User management", icon: "♙", roles: ["Admin"] },
+    { to: "/admin/teams", label: "Sales teams", icon: "♧", roles: ["Admin"] }
   ]},
   { title: "ACCOUNT", links: [
     { to: "/profile", label: "My profile", icon: "◉" }

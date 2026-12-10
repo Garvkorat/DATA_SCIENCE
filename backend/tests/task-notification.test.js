@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 const { default: Task, TASK_STATUSES } = await import("../src/models/Task.js");
 const { default: Notification, NOTIFICATION_TYPES } = await import("../src/models/Notification.js");
-const { buildTaskScope, effectiveTaskStatus, canAssignTask } = await import("../src/services/taskService.js");
+const { buildTaskScope, buildTaskCompanyScope, effectiveTaskStatus, canAssignTask } = await import("../src/services/taskService.js");
 const { validateTaskBody, validateTaskQuery, validateTaskStatusBody } = await import("../src/middleware/validateTask.js");
 const { validateNotificationQuery } = await import("../src/middleware/validateNotification.js");
 const { safeNotificationPayload } = await import("../src/services/notificationService.js");

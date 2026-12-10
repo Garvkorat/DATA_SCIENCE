@@ -7,6 +7,7 @@ services:
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/health/ready
     autoDeployTrigger: checksPass
     envVars:
       - key: NODE_ENV

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RoleGuard from "./components/RoleGuard.jsx";
+import AppShell from "./components/AppShell.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
@@ -38,7 +39,7 @@ export default function App() {
  return <AuthProvider><Routes>
   <Route path="/" element={<HomePage />} /><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /><Route path="/forbidden" element={<ForbiddenPage />} />
   <Route path="/demo" element={<DemoWebsite />} />
-  <Route element={<ProtectedRoute />}>
+  <Route element={<ProtectedRoute />}><Route element={<AppShell />}>
    <Route path="/dashboard" element={<DashboardPage />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/notifications" element={<NotificationsPage />} />
    <Route path="/companies" element={<CompaniesPage />} /><Route path="/companies/new" element={<CompanyForm />} /><Route path="/companies/:companyId" element={<CompanyDetailsPage />} /><Route path="/companies/:companyId/edit" element={<CompanyForm />} />
    <Route element={<RoleGuard allowedRoles={["Admin", "Sales Manager", "Sales Representative"]} />}>
@@ -49,7 +50,7 @@ export default function App() {
    <Route element={<RoleGuard allowedRoles={["Admin", "Marketing Manager"]} />}><Route path="/campaigns" element={<CampaignsPage />} /><Route path="/campaigns/new" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route><Route path="/campaigns/:campaignId" element={<CampaignDetailsPage />} /><Route path="/campaigns/:campaignId/edit" element={<RoleGuard allowedRoles={["Marketing Manager"]} />}><Route index element={<CampaignForm />} /></Route></Route>
    
    <Route element={<RoleGuard allowedRoles={["Admin"]} />}><Route path="/admin/users" element={<AdminUsersPage />} /><Route path="/admin/teams" element={<TeamManagementPage />} /></Route>
-  </Route>
+  </Route></Route>
   <Route path="*" element={<main className="container"><h1>Page not found</h1><Link to="/">Go home</Link></main>} />
  </Routes></AuthProvider>;
 }

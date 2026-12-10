@@ -1,9 +1,12 @@
 import mongoose from "mongoose";
 import Team from "../models/Team.js";
 import User from "../models/User.js";
+import Company from "../models/Company.js";
+import Contact from "../models/Contact.js";
+import Lead from "../models/Lead.js";
+import Task from "../models/Task.js";
 import { httpError } from "../utils/httpError.js";
 
-const idOf = value => String(value?._id || value);
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function canBelongToTeam(role) {
@@ -55,29 +58,57 @@ export async function updateTeam(teamId, input, actorId) {
   return team;
 }
 
-export async function assignTeamMember(teamId, userId, actorId) {
+async function syncUserTeamMembership(userId, teamId, expectedCurrentTeamId = undefined) {
+  const session = await mongoose.startSession();
+  let result;
+  try {
+    await session.withTransaction(async () => {
+      const user = await User.findById(userId).session(session);
+      if (!user || !user.isActive) throw httpError(404, "Active user not found.");
+      if (!canBelongToTeam(user.role)) throw httpError(400, "Only Sales Managers and Sales Representatives can belong to a team.");
+      if (expectedCurrentTeamId !== undefined && String(user.teamId || "") !== String(expectedCurrentTeamId)) {
+        throw httpError(409, "The user's team changed. Refresh the page and try again.");
+      }
+      let team = null;
+      if (teamId) {
+        if (!mongoose.isValidObjectId(teamId)) throw httpError(400, "Invalid team ID.");
+        team = await Team.findOne({ _id: teamId, isActive: true }).session(session);
+        if (!team) throw httpError(404, "Active team not found.");
+      }
+      user.teamId = team?._id || null;
+      await user.save({ session });
+
+      const nextTeamId = team?._id || null;
+      // Keep all sales records in the same team scope as their owner/assignee.
+      await Company.updateMany({ ownerUser: user._id }, { $set: { teamId: nextTeamId } }, { session });
+      await Contact.updateMany({ ownerUser: user._id }, { $set: { teamId: nextTeamId } }, { session });
+      await Lead.updateMany({ assignedTo: user._id }, { $set: { teamId: nextTeamId } }, { session });
+      await Task.updateMany({ assignedTo: user._id }, { $set: { teamId: nextTeamId } }, { session });
+
+      result = {
+        id: String(user._id),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        teamId: team ? String(team._id) : null
+      };
+    });
+  } finally {
+    await session.endSession();
+  }
+  return result;
+}
+
+export async function assignTeamMember(teamId, userId) {
   if (!mongoose.isValidObjectId(teamId) || !mongoose.isValidObjectId(userId)) {
     throw httpError(400, "Invalid team or user ID.");
   }
-  const [team, user] = await Promise.all([
-    Team.findOne({ _id: teamId, isActive: true }),
-    User.findById(userId)
-  ]);
-  if (!team) throw httpError(404, "Active team not found.");
-  if (!user || !user.isActive) throw httpError(404, "Active user not found.");
-  if (!canBelongToTeam(user.role)) throw httpError(400, "Only Sales Managers and Sales Representatives can belong to a team.");
-  user.teamId = team._id;
-  await user.save();
-  return { id: String(user._id), name: user.name, email: user.email, role: user.role, teamId: String(team._id) };
+  return syncUserTeamMembership(userId, teamId);
 }
 
 export async function removeTeamMember(teamId, userId) {
   if (!mongoose.isValidObjectId(teamId) || !mongoose.isValidObjectId(userId)) {
     throw httpError(400, "Invalid team or user ID.");
   }
-  const user = await User.findOne({ _id: userId, teamId });
-  if (!user) throw httpError(404, "Team member not found.");
-  user.teamId = null;
-  await user.save();
-  return { id: String(user._id), teamId: null };
+  return syncUserTeamMembership(userId, null, teamId);
 }

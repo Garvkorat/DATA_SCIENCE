@@ -4,22 +4,26 @@ import { useAuth } from "../context/AuthContext.jsx";
 import NotificationBell from "./notifications/NotificationBell.jsx";
 
 const sections = [
-  { title: "WORKSPACE", links: [{ to: "/dashboard", label: "Overview", icon: "◫" }] },
-  { title: "SALES & CRM", links: [
-    { to: "/companies", label: "Companies", icon: "▦" },
+  { title: "OVERVIEW", links: [
+    { to: "/dashboard", label: "Dashboard", icon: "◫" }
+  ]},
+  { title: "CORE MODULES", links: [
+    { to: "/companies", label: "Companies & intent", icon: "▦" },
     { to: "/contacts", label: "Contacts", icon: "◎", roles: ["Admin", "Sales Manager", "Sales Representative"] },
     { to: "/leads", label: "Leads", icon: "↗", roles: ["Admin", "Sales Manager", "Sales Representative"] },
-    { to: "/activities", label: "Activities", icon: "◷", roles: ["Admin", "Sales Manager", "Sales Representative"] },
-    { to: "/tasks", label: "Tasks", icon: "✓", roles: ["Admin", "Sales Manager", "Sales Representative"] }
+    { to: "/activities", label: "Activity tracking", icon: "◷", roles: ["Admin", "Sales Manager", "Sales Representative"] },
+    { to: "/campaigns", label: "Campaigns", icon: "✳", roles: ["Admin", "Marketing Manager"] },
+    { to: "/tasks", label: "Tasks", icon: "✓", roles: ["Admin", "Sales Manager", "Sales Representative"] },
+    { to: "/notifications", label: "Notifications", icon: "♧" }
   ]},
-  { title: "MARKETING", links: [{ to: "/campaigns", label: "Campaigns", icon: "✳", roles: ["Admin", "Marketing Manager"] }] },
+  { title: "DEMONSTRATION", links: [
+    { to: "/demo", label: "Demo website", icon: "↗" }
+  ]},
   { title: "ADMINISTRATION", links: [
-    { to: "/admin/teams", label: "Team management", icon: "⌘", roles: ["Admin"] },
     { to: "/admin/users", label: "User management", icon: "♙", roles: ["Admin"] }
   ]},
-  { title: "PERSONAL", links: [
-    { to: "/profile", label: "My profile", icon: "◉" },
-    { to: "/notifications", label: "Notifications", icon: "♧" }
+  { title: "ACCOUNT", links: [
+    { to: "/profile", label: "My profile", icon: "◉" }
   ]}
 ];
 

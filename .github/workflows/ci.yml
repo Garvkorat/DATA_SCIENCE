@@ -28,6 +28,10 @@ jobs:
           node-version: 22
       - name: Install backend dependencies
         run: npm install --no-audit --no-fund
+      - name: Report dependency vulnerability summary
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const report = require('./npm-audit.json'); console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2)); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) console.log(name + ': ' + item.severity + ', fixAvailable=' + JSON.stringify(item.fixAvailable));"
       - name: Run backend tests
         run: npm test
 
@@ -46,5 +50,9 @@ jobs:
           node-version: 22
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
+      - name: Report dependency vulnerability summary
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const report = require('./npm-audit.json'); console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2)); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) console.log(name + ': ' + item.severity + ', fixAvailable=' + JSON.stringify(item.fixAvailable));"
       - name: Build frontend
         run: npm run build

@@ -18,18 +18,19 @@
     "express-rate-limit": "^8.1.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.24.7",
+    "mongoose": "^9.13.4",
     "morgan": "^1.10.1",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.14"
   },
   "engines": {
     "node": "22.x"
   },
   "overrides": {
     "engine.io": "^6.6.13",
-    "ws": "^8.23.0"
+    "ws": "^8.23.0",
+    "minimatch": "^11.0.12"
   }
 }

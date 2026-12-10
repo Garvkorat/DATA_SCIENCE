@@ -410,3 +410,12 @@ Phase 10 is complete only when:
 - The baseline lockfile gap and durable notification outbox/retry gap remain open.
 
 **Updated release decision: NOT READY FOR PRODUCTION until CI is green and the remaining integration/security/deployment acceptance gates are completed.**
+
+
+### Dependency security follow-up (2026-12-10)
+
+- Updated backend Mongoose to 9.13.4 and refreshed Socket.IO/Engine.IO dependencies; updated the frontend Socket.IO client and WebSocket dependencies.
+- Updated the backend development watcher and minimatch override to patched releases.
+- Added CI dependency-audit reporting and a gate that fails for any high or critical npm advisory.
+- The successful CI audit after these dependency updates reported **0 low, 0 moderate, 0 high and 0 critical** vulnerabilities in both backend and frontend dependency resolutions.
+- Package lockfiles are still absent from the repository, so dependency resolution is not yet fully reproducible. Commit reviewed lockfiles before production release.

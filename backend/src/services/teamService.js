@@ -17,7 +17,7 @@ export async function listTeams() {
   const [teams, counts] = await Promise.all([
     Team.find().sort({ name: 1 }).lean(),
     User.aggregate([
-      { $match: { isActive: true, teamId: { $ne: null } } },
+      { $match: { isActive: true, role: { $in: ["Sales Manager", "Sales Representative"] }, teamId: { $ne: null } } },
       { $group: { _id: "$teamId", count: { $sum: 1 } } }
     ])
   ]);
@@ -49,7 +49,7 @@ export async function updateTeam(teamId, input, actorId) {
   }
   if (input.description !== undefined) team.description = input.description.trim();
   if (input.isActive === false && team.isActive) {
-    const activeMembers = await User.countDocuments({ teamId: team._id, isActive: true });
+    const activeMembers = await User.countDocuments({ teamId: team._id, isActive: true, role: { $in: ["Sales Manager", "Sales Representative"] } });
     if (activeMembers) throw httpError(409, "Move or deactivate all active team members before deactivating this team.");
   }
   if (input.isActive !== undefined) team.isActive = input.isActive;

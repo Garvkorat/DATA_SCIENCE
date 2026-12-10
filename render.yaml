@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: marketpulse-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        value: https://marketpulse-web.onrender.com
+      - key: PUBLIC_REGISTRATION_ENABLED
+        value: "false"
+
+  - type: web
+    name: marketpulse-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://marketpulse-api.onrender.com/api
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

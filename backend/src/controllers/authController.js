@@ -4,6 +4,7 @@ import { httpError } from "../utils/httpError.js";
 import { createUser, login, revokeSession, changePassword, updateProfile, publicUser } from "../services/authService.js";
 import User, { ROLES } from "../models/User.js";
 import AuthSession from "../models/AuthSession.js";
+import Team from "../models/Team.js";
 import { validateEmail, validatePassword } from "../middleware/validate.js";
 import { disconnectUserSession, disconnectUserSockets } from "../config/socket.js";
 const cookieBase = { httpOnly: true, secure: env.nodeEnv === "production", sameSite: "strict", path: "/" };
@@ -64,6 +65,11 @@ export async function adminUpdateUser(req, res) {
  }
  if (role !== undefined) target.role = role;
  if (isActive !== undefined) target.isActive = isActive;
+ if (!["Sales Manager", "Sales Representative"].includes(target.role)) {
+  target.teamId = null;
+ } else if (target.isActive && target.teamId && !await Team.exists({ _id: target.teamId, isActive: true })) {
+  target.teamId = null;
+ }
  await target.save();
  if (!target.isActive || role !== undefined) { await AuthSession.updateMany({ user: target._id, revokedAt: null }, { $set: { revokedAt: new Date() } }); disconnectUserSockets(target._id); }
  res.json({ success: true, data: { user: publicUser(target) } });

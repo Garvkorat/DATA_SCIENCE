@@ -341,3 +341,41 @@ html[data-theme="dark"] .app-content .status-completed{background:#17483d;color:
 html[data-theme="dark"] .app-content .analytics-notice{background:#1c2b43;border-color:#405779;color:#c4d2e8}
 html[data-theme="dark"] .app-content .team-member-add>div{background:#172438;border-color:#33445d;color:#e8eef8}
 html[data-theme="dark"] .mobile-page-context{color:#b7c5d9}
+
+/* Homepage appearance control */
+.lp-nav-actions{display:flex;align-items:center;gap:18px}
+.lp-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid #dce4f2;border-radius:999px;background:#f5f7fc;color:#24334d;font-size:.78rem;font-weight:750;box-shadow:none;transition:all .2s}
+.lp-theme-toggle:hover{background:#eaf0ff;border-color:#c6d5f3;transform:translateY(-1px)}
+.lp-theme-toggle span:first-child{font-size:1.05rem;line-height:1}
+@media(max-width:620px){.lp-nav-actions{gap:9px}.lp-theme-toggle{width:38px;height:38px;padding:0}.lp-theme-toggle span:last-child{display:none}}
+html[data-theme="dark"] body{background:#0d1726;color:#e8eef8}
+html[data-theme="dark"] .landing{background:#0d1726;color:#e8eef8}
+html[data-theme="dark"] .lp-nav{background:rgba(13,23,38,.92);border-color:#263950}
+html[data-theme="dark"] .lp-brand,html[data-theme="dark"] .lp-nav nav a,html[data-theme="dark"] .lp-login{color:#e8eef8}
+html[data-theme="dark"] .lp-brand small,html[data-theme="dark"] .lp-proof,html[data-theme="dark"] .lp-copy>p,html[data-theme="dark"] .lp-section-head>p,html[data-theme="dark"] .lp-workflow>div>p,html[data-theme="dark"] .lp-grid article p,html[data-theme="dark"] .lp-steps article p,html[data-theme="dark"] .lp-role-grid article p,html[data-theme="dark"] .lp-cta p,html[data-theme="dark"] .lp-footer>span{color:#a9b9ce}
+html[data-theme="dark"] .lp-kicker,html[data-theme="dark"] .lp-section-head>div>small,html[data-theme="dark"] .lp-workflow>div>small,html[data-theme="dark"] .lp-teams>div>small,html[data-theme="dark"] .lp-cta small{color:#7ed9ce}
+html[data-theme="dark"] .lp-copy h1,html[data-theme="dark"] .lp-section h2,html[data-theme="dark"] .lp-workflow h2,html[data-theme="dark"] .lp-teams h2,html[data-theme="dark"] .lp-cta h2{color:#edf3fc}
+html[data-theme="dark"] .lp-secondary{background:#1a2a40;border-color:#405572;color:#e4edfa}
+html[data-theme="dark"] .lp-secondary:hover{background:#243a56;border-color:#58749a}
+html[data-theme="dark"] .lp-nav-cta{box-shadow:0 8px 22px #0004}
+html[data-theme="dark"] .lp-theme-toggle{background:#20334b;border-color:#526984;color:#ffdc91}
+html[data-theme="dark"] .lp-theme-toggle:hover{background:#2b4563}
+html[data-theme="dark"] .lp-strip{background:#142238;border-color:#293d58}
+html[data-theme="dark"] .lp-strip small{color:#91a5bf}
+html[data-theme="dark"] .lp-grid article,html[data-theme="dark"] .lp-role-grid article{background:#142238;border-color:#2c405b;color:#e8eef8;box-shadow:0 12px 35px #0002}
+html[data-theme="dark"] .lp-grid article h3,html[data-theme="dark"] .lp-role-grid article h3{color:#edf3fc}
+html[data-theme="dark"] .lp-grid article>div b,html[data-theme="dark"] .lp-steps article>i{background:#203955;color:#a9c4ff}
+html[data-theme="dark"] .lp-grid article:hover{border-color:#58749a;box-shadow:0 22px 45px #0004}
+html[data-theme="dark"] .lp-grid article:hover>div b,html[data-theme="dark"] .lp-steps article:hover>i{background:#294767}
+html[data-theme="dark"] .lp-steps article{border-color:#2c405b}
+html[data-theme="dark"] .lp-steps article:hover{background:#172a42}
+html[data-theme="dark"] .lp-steps article b{color:#edf3fc}
+html[data-theme="dark"] .lp-workflow{background:#111f32;border-color:#293d58}
+html[data-theme="dark"] .lp-teams{background:#0d1726}
+html[data-theme="dark"] .lp-cta{background:linear-gradient(120deg,#1b3150,#173d4b);border:1px solid #34506b}
+html[data-theme="dark"] .lp-footer{border-color:#293d58}
+html[data-theme="dark"] .lp-caption{color:#91a5bf}
+html[data-theme="dark"] .lp-mock{background:#f8faff;color:#18243a}
+html[data-theme="dark"] .lp-float{background:#20334b;border-color:#526984;color:#e8eef8}
+html[data-theme="dark"] .lp-orbit{border-color:#385474}
+@media(prefers-reduced-motion:reduce){.lp-theme-toggle{transition:none}}

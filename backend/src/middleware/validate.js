@@ -9,4 +9,4 @@ export function validateBody(required, allowed = required) {
  };
 }
 export function validateEmail(email) { return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254; }
-export function validatePassword(password) { return typeof password === "string" && password.length >= 12 && Buffer.byteLength(password, "utf8") <= 72; }
+export function validatePassword(password) { return typeof password === "string" && password.length >= 8 && Buffer.byteLength(password, "utf8") <= 72; }

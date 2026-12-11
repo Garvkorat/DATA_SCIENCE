@@ -4,6 +4,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import { env } from "./config/env.js";
+import { connectDatabase } from "./config/database.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
@@ -20,13 +21,33 @@ import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
+const rawOrigins = Array.isArray(env.clientOrigin) ? env.clientOrigin : String(env.clientOrigin || "").split(",");
+const allowedOrigins = new Set(rawOrigins.map(value => value.trim()).filter(Boolean));
+for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
+ if (host) allowedOrigins.add(`https://${host}`);
+}
 app.use(helmet());
-app.use(cors({ origin: env.clientOrigin, credentials: true }));
+app.use(cors({
+ origin(origin, callback) {
+  if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+  return callback(null, false);
+ },
+ credentials: true
+}));
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 app.use(cookieParser());
 if (env.nodeEnv === "development") app.use(morgan("dev"));
 app.get("/", (_req, res) => res.json({ success: true, message: "Welcome to MarketPulse API. Check /api/health." }));
+app.use("/api", async (_req, _res, next) => {
+ try {
+  await connectDatabase();
+  next();
+ } catch (error) {
+  next(error);
+ }
+});
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);

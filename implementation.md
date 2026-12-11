@@ -1,4 +1,4 @@
-# MarketPulse — Implementation Rules, Standards & Limitations
+Start completely fresh MarketPulse development from the official documentation in a new GitHub repository named MarketPulse. Do not reuse my existing code.# MarketPulse — Implementation Rules, Standards & Limitations
 
 > **Purpose:** This document is the development rulebook for implementing MarketPulse — AI-Powered B2B Sales & Marketing Intelligence Platform.
 >

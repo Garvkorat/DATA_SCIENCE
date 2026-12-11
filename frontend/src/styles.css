@@ -23,3 +23,65 @@
 @media(max-width:900px){.analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.analytics-chart-grid{grid-template-columns:1fr}.analytics-filter-panel{grid-template-columns:1fr}.analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-page-heading{flex-direction:column}.analytics-header-actions{width:100%;justify-content:space-between}}
 @media(max-width:420px){.analytics-kpi-grid{grid-template-columns:1fr}}
+
+
+/* Dynamic auth scene & interactive sign-in/sign-up layout */
+.auth-scene{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#08111f 0%,#0f1f36 48%,#0a1829 100%)}
+.auth-backdrop{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.auth-grid{position:absolute;inset:-40px;background-image:linear-gradient(rgba(101,214,196,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(101,214,196,.08) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at center,#000 35%,transparent 85%);animation:authGridDrift 22s linear infinite}
+.auth-spotlight{position:absolute;inset:0;background:radial-gradient(620px circle at var(--mx,50%) var(--my,35%),rgba(101,214,196,.18),rgba(59,130,246,.08) 40%,transparent 72%);transition:background .15s ease-out}
+.auth-orb{position:absolute;border-radius:999px;filter:blur(70px);opacity:.55;will-change:transform}
+.auth-orb-1{width:380px;height:380px;top:-90px;left:-70px;background:radial-gradient(circle,#2dd4bf,transparent 70%);animation:authOrbFloatA 16s ease-in-out infinite alternate}
+.auth-orb-2{width:440px;height:440px;right:-110px;bottom:-120px;background:radial-gradient(circle,#3b82f6,transparent 70%);animation:authOrbFloatB 20s ease-in-out infinite alternate}
+.auth-orb-3{width:280px;height:280px;top:45%;left:42%;background:radial-gradient(circle,#8b5cf6,transparent 72%);opacity:.35;animation:authOrbFloatA 14s ease-in-out infinite alternate-reverse}
+
+.auth-shell{width:min(1060px,100%);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:28px;align-items:center}
+.auth-showcase{padding:28px;border:1px solid rgba(101,214,196,.2);border-radius:22px;background:rgba(13,25,43,.68);backdrop-filter:blur(16px);box-shadow:0 24px 64px rgba(0,0,0,.35);display:grid;gap:18px}
+.auth-brand-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.auth-brand-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#f0f5fb;font-weight:800;font-size:1.1rem;letter-spacing:.02em}
+.auth-brand-mark{width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#65d6c4,#3b82f6);box-shadow:0 0 14px rgba(101,214,196,.7)}
+.auth-api-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid rgba(154,171,194,.3);background:rgba(14,25,41,.8);color:#dce6f4}
+.auth-api-dot{width:8px;height:8px;border-radius:999px;background:#9aabc2}
+.auth-api-online .auth-api-dot{background:#34d399;box-shadow:0 0 10px #34d399}
+.auth-api-degraded .auth-api-dot{background:#fbbf24;box-shadow:0 0 10px #fbbf24}
+.auth-api-offline .auth-api-dot{background:#f87171;box-shadow:0 0 10px #f87171}
+.auth-showcase-heading{margin:0;font-size:clamp(1.7rem,3.2vw,2.45rem);line-height:1.18;color:#f4f8fd}
+.auth-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.auth-tab{padding:8px 13px;border-radius:999px;border:1px solid rgba(101,214,196,.25);background:rgba(23,36,56,.75);color:#c4d0df;font-size:.86rem;font-weight:600;transition:all .2s ease}
+.auth-tab:hover{border-color:#65d6c4;color:#fff}
+.auth-tab.active{background:#65d6c4;color:#0e1c26;border-color:#65d6c4}
+.auth-highlight-card{padding:20px;border-radius:16px;border:1px solid rgba(101,214,196,.22);background:linear-gradient(145deg,rgba(24,42,68,.85),rgba(14,25,41,.9));display:grid;gap:10px;animation:authCardFade .35s ease}
+.auth-highlight-card h3{margin:0;font-size:1.18rem;color:#f0f5fb}
+.auth-highlight-card p{margin:0;color:#b7c5d9;line-height:1.6}
+.auth-tag-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.auth-tag-list li{padding:5px 10px;border-radius:8px;background:rgba(101,214,196,.12);border:1px solid rgba(101,214,196,.25);color:#9bece0;font-size:.78rem;font-weight:600}
+.auth-showcase-links{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}
+
+.auth-card.auth-card-dynamic{width:100%;margin:0;padding:34px;border:1px solid rgba(101,214,196,.28);border-radius:22px;background:rgba(16,28,46,.82);backdrop-filter:blur(18px);box-shadow:0 24px 70px rgba(0,0,0,.48)}
+.auth-card-dynamic h1{margin:8px 0 10px;font-size:clamp(1.9rem,4vw,2.5rem)}
+.auth-subtitle{margin:0 0 20px;line-height:1.5}
+.auth-notice{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;font-size:.92rem}
+.password-field{display:flex;gap:8px;align-items:stretch}
+.password-field input{flex:1;min-width:0}
+.password-toggle{padding:0 14px;white-space:nowrap;font-size:.85rem}
+.auth-footer{margin-top:20px;padding-top:16px;border-top:1px solid rgba(82,100,125,.45)}
+.auth-footer p{margin:0;color:#b7c5d9}
+
+@keyframes authOrbFloatA{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(45px,35px,0) scale(1.12)}}
+@keyframes authOrbFloatB{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-50px,-40px,0) scale(1.14)}}
+@keyframes authGridDrift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(48px,48px,0)}}
+@keyframes authCardFade{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:900px){
+ .auth-shell{grid-template-columns:1fr;gap:20px}
+ .auth-showcase{order:2}
+ .auth-card.auth-card-dynamic{order:1}
+}
+@media(max-width:480px){
+ .auth-scene{padding:18px 14px}
+ .auth-showcase,.auth-card.auth-card-dynamic{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){
+ .auth-grid,.auth-orb-1,.auth-orb-2,.auth-orb-3,.auth-highlight-card{animation:none}
+ .auth-spotlight{transition:none}
+}

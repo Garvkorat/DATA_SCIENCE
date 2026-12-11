@@ -4,7 +4,9 @@ import { io } from "socket.io-client";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { fetchNotifications,fetchUnreadNotificationCount,markAllNotificationsRead } from "../../services/notificationService.js";
 import NotificationItem from "./NotificationItem.jsx";
-const SOCKET_URL=(import.meta.env.VITE_API_BASE_URL||"http://localhost:5000/api").replace(/\/api\/?$/,"");
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
+const SOCKET_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
+const SOCKET_URL = SOCKET_ORIGIN || (typeof window !== "undefined" ? window.location.origin : "");
 export default function NotificationBell(){
  const {user}=useAuth();
  const [open,setOpen]=useState(false),[count,setCount]=useState(0),[items,setItems]=useState([]),[error,setError]=useState("");

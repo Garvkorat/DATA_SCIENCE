@@ -4,11 +4,30 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 export default function LoginPage() {
  const { login } = useAuth(), navigate = useNavigate(), location = useLocation();
- const [form, setForm] = useState({ email: "", password: "" });
+ const [rememberEmail, setRememberEmail] = useState(() => {
+  try { return localStorage.getItem("marketpulse_remember_email") === "true"; }
+  catch { return false; }
+ });
+ const [form, setForm] = useState(() => {
+  try { return { email: localStorage.getItem("marketpulse_saved_email") || "", password: "" }; }
+  catch { return { email: "", password: "" }; }
+ });
  const [error, setError] = useState(""), [busy, setBusy] = useState(false), [showPassword, setShowPassword] = useState(false);
  async function submit(event) {
   event.preventDefault(); setError(""); setBusy(true);
-  try { await login(form); navigate(location.state?.from?.pathname || "/dashboard", { replace: true }); }
+  try {
+   try {
+    if (rememberEmail) {
+     localStorage.setItem("marketpulse_saved_email", form.email.trim());
+     localStorage.setItem("marketpulse_remember_email", "true");
+    } else {
+     localStorage.removeItem("marketpulse_saved_email");
+     localStorage.removeItem("marketpulse_remember_email");
+    }
+   } catch { /* Remember-email is optional when browser storage is unavailable. */ }
+   await login(form);
+   navigate(location.state?.from?.pathname || "/dashboard", { replace: true });
+  }
   catch (e) { setError(e.response?.data?.message || "Unable to log in. Please check your details and try again."); }
   finally { setBusy(false); }
  }
@@ -34,9 +53,14 @@ export default function LoginPage() {
    <div className="auth-form-card">
     <div className="auth-form-heading"><span className="auth-form-icon">↗</span><span className="auth-overline">WELCOME BACK</span><h2>Sign in to your<br/><em>workspace.</em></h2><p>Enter your details to continue where your team left off.</p></div>
     {location.state?.message && <div className="auth-success" role="status">✓ {location.state.message}</div>}
-    <form className="auth-form" onSubmit={submit}>
+    <form className="auth-form" onSubmit={submit} autoComplete="on">
      <label>Email address<span className="auth-input-wrap"><span>✉</span><input type="email" autoComplete="username" placeholder="you@company.com" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></span></label>
      <label>Password<span className="auth-input-wrap"><span>▣</span><input type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}/><button className="auth-password-toggle" type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></span></label>
+     <label className="auth-remember">
+      <input type="checkbox" checked={rememberEmail} onChange={e => setRememberEmail(e.target.checked)} />
+      <span>Remember my email</span>
+      <small>Use your browser password manager to save your password securely.</small>
+     </label>
      {error && <p className="auth-error" role="alert">{error}</p>}
      <button className="auth-submit" type="submit" disabled={busy}>{busy ? <><span className="auth-spinner"/> Signing in...</> : <>Sign in to MarketPulse <span>→</span></>}</button>
     </form>

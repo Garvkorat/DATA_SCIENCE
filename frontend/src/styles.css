@@ -263,3 +263,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes lp-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
 @keyframes lp-bar-wave{from{filter:saturate(.8);transform:scaleY(.78)}to{filter:saturate(1.2);transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.landing *,.landing *:before,.landing *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Remember-email control on sign-in */
+.auth-remember{display:grid;grid-template-columns:17px 1fr;align-items:center;column-gap:9px;row-gap:4px;margin-top:-4px;color:#52617a!important;font-size:.75rem!important;font-weight:650!important;cursor:pointer}
+.auth-remember input{width:16px;height:16px;margin:0;accent-color:#416bd0;cursor:pointer}
+.auth-remember small{grid-column:2;color:#8b98ab;font-size:.66rem;font-weight:450;line-height:1.45}

@@ -18,7 +18,7 @@ export function createCsrfToken() {
 export function verifyCsrfToken(token) {
  if (typeof token !== "string") return false;
  const parts = token.split(".");
- if (parts.length !== 3 || !/^\\d{13}$/.test(parts[0]) || !/^[a-f0-9]{64}$/.test(parts[1]) || !/^[a-f0-9]{64}$/.test(parts[2])) return false;
+ if (parts.length !== 3 || !/^\d{13}$/.test(parts[0]) || !/^[a-f0-9]{64}$/.test(parts[1]) || !/^[a-f0-9]{64}$/.test(parts[2])) return false;
  const issuedAt = Number(parts[0]);
  if (!Number.isSafeInteger(issuedAt) || Date.now() - issuedAt < 0 || Date.now() - issuedAt > 2 * 60 * 60 * 1000) return false;
  const payload = `${parts[0]}.${parts[1]}`;

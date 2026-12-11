@@ -8,6 +8,7 @@ const dateInput = date => new Date(date.getTime() - date.getTimezoneOffset() * 6
 const today = new Date();
 const initialEnd = dateInput(today);
 const initialStart = dateInput(new Date(today.getTime() - 29 * 86400000));
+const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"; };
 const money = value => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value || 0);
 const number = value => new Intl.NumberFormat("en-IN").format(value || 0);
 const palette = ["#65d6c4", "#8aa8ff", "#e3a84d", "#c18cff", "#ff8f9b", "#80c7ff", "#a6d58b"];
@@ -23,12 +24,12 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [startDate, setStartDate] = useState(initialStart);
   const [endDate, setEndDate] = useState(initialEnd);
-  const [state, setState] = useState({ loading: true, data: null, error: "" });
+  const [state, setState] = useState({ loading: true, data: null, error: "", lastUpdated: null });
   const load = useCallback(async () => {
     setState(previous => ({ ...previous, loading: true, error: "" }));
     try {
       const data = await getDashboardAnalytics({ startDate, endDate });
-      setState({ loading: false, data, error: "" });
+      setState({ loading: false, data, error: "", lastUpdated: new Date() });
     } catch (error) {
       setState({ loading: false, data: null, error: error.response?.data?.message || "Unable to load dashboard analytics. Please try again." });
     }
@@ -50,11 +51,11 @@ export default function DashboardPage() {
 
   return <main className="wide-container">
     <header className="page-heading analytics-page-heading">
-      <div><p className="eyebrow">MARKETPULSE WORKSPACE</p><h1>Analytics Dashboard</h1><p className="intro">Welcome, {user.name}. Dashboard metrics are calculated from persisted MarketPulse records.</p><small>Signed in as {user.role}</small></div>
+      <div><p className="eyebrow">MARKETPULSE WORKSPACE</p><h1>{greeting()}, {user.name.split(" ")[0]} <span className="dashboard-wave">✦</span></h1><p className="intro">Here’s your business pulse. Track performance, spot opportunities, and keep your team moving.</p><small>Signed in as {user.role}{state.lastUpdated ? ` · Updated ${state.lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}</small></div><button className="dashboard-refresh" onClick={load} disabled={state.loading}><span className={state.loading ? "dashboard-refresh-icon is-spinning" : "dashboard-refresh-icon"}>↻</span>{state.loading ? "Refreshing…" : "Refresh data"}</button>
     </header>
 
     <section className="analytics-filter-panel" aria-label="Dashboard date range">
-      <div><h2>Date range</h2><p>Record counts use creation dates. Open pipeline is a current snapshot.</p></div>
+      <div><h2>Performance overview</h2><p>Choose a period to explore your workspace activity.</p><div className="dashboard-presets"><button type="button" onClick={() => { setStartDate(dateInput(new Date(Date.now() - 6 * 86400000))); setEndDate(initialEnd); }}>7 days</button><button type="button" onClick={() => { setStartDate(dateInput(new Date(Date.now() - 29 * 86400000))); setEndDate(initialEnd); }}>30 days</button><button type="button" onClick={() => { setStartDate(dateInput(new Date(Date.now() - 89 * 86400000))); setEndDate(initialEnd); }}>90 days</button></div></div>
       <label>From<input type="date" value={startDate} max={endDate} onChange={event => setStartDate(event.target.value)}/></label>
       <label>To<input type="date" value={endDate} min={startDate} max={initialEnd} onChange={event => setEndDate(event.target.value)}/></label>
       <button onClick={load} disabled={state.loading || !startDate || !endDate}>Apply filter</button>

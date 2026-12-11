@@ -20,9 +20,9 @@ const cookieBase = {
 function setAuthCookies(res, token) { res.cookie("mp_access", token, { ...cookieBase, maxAge: env.jwtExpiresInMs }); }
 function clearAuthCookies(res) { res.clearCookie("mp_access", cookieBase); res.clearCookie("mp_csrf", { ...cookieBase, httpOnly: false }); }
 function checkCredentials(body, allowedKeys) {
- if (!body || Object.keys(body).some(key => !allowedKeys.includes(key)) || typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 80 || !validateEmail(body.email) || !validatePassword(body.password)) throw httpError(400, "Provide only permitted fields, a valid name/email, and a password of 12–72 bytes.");
+ if (!body || Object.keys(body).some(key => !allowedKeys.includes(key)) || typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 80 || !validateEmail(body.email) || !validatePassword(body.password)) throw httpError(400, "Provide only permitted fields, a valid name/email, and a password of 8–72 bytes.");
 }
-export function issueCsrf(_req, res) { const token = createCsrfToken(); res.cookie("mp_csrf", token, { ...cookieBase, httpOnly: false, maxAge: 2 * 60 * 60 * 1000 }); res.json({ success: true, data: { csrfToken: token } }); }
+export function issueCsrf(_req, res) { const token = createCsrfToken(); res.set("Cache-Control", "no-store"); res.json({ success: true, data: { csrfToken: token } }); }
 export async function register(req, res) {
  if (!env.publicRegistrationEnabled) throw httpError(403, "Public registration is disabled. Ask an administrator to create your account.");
  checkCredentials(req.body, ["name", "email", "password"]);

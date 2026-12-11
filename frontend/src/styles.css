@@ -206,3 +206,60 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:680px){.auth-screen{display:block;min-height:100vh;padding:0 0 28px}.auth-showcase{display:none}.auth-form-side{min-height:100vh;padding:24px 22px 30px;justify-content:center}.auth-mobile-brand{display:flex;align-items:center;gap:10px;width:min(100%,430px);margin:0 auto 24px;color:#17243a;font-size:1rem}.auth-mobile-brand .auth-brand-mark{width:36px;height:36px;border:0}.auth-form-card{padding:0}.auth-form-heading{margin-bottom:25px}.auth-form-heading h2{font-size:2.45rem}.auth-side-footer{margin-top:25px}.auth-register .auth-form-side{padding-top:28px}.auth-register .auth-mobile-brand{margin-bottom:18px}.auth-register .auth-form-heading{margin-bottom:20px}.auth-register .auth-form-heading .auth-form-icon{margin-bottom:16px}.auth-register .auth-form{gap:14px}}
 @media(max-width:380px){.auth-form-side{padding-inline:17px}.auth-form-heading h2{font-size:2.15rem}.auth-side-footer{font-size:.59rem}}
 @media(prefers-reduced-motion:reduce){.auth-screen *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* MarketPulse landing page motion system */
+.landing{overflow:hidden;background:#fff}
+.lp-nav{position:sticky;top:0;z-index:50;background:#ffffffdf;backdrop-filter:blur(18px);transition:box-shadow .25s}
+.lp-nav:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#dbe5fa,transparent)}
+.lp-hero{position:relative;isolation:isolate}
+.lp-hero:before{content:"";position:absolute;z-index:-1;width:620px;height:620px;left:-300px;top:-180px;border-radius:50%;background:radial-gradient(circle,#eaf0ff 0,transparent 68%);animation:lp-ambient 13s ease-in-out infinite alternate}
+.lp-hero:after{content:"";position:absolute;z-index:-1;width:540px;height:540px;right:-250px;bottom:-180px;border-radius:50%;background:radial-gradient(circle,#eff5ff 0,transparent 68%);animation:lp-ambient 11s ease-in-out infinite alternate-reverse}
+.lp-copy{animation:lp-copy-enter .85s cubic-bezier(.2,.7,.2,1) both}
+.lp-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #e3eaf8;border-radius:30px;background:#ffffffc9;box-shadow:0 6px 22px #294b8810}
+.lp-kicker:first-letter{color:#36b88a}
+.lp-copy h1 em{background:linear-gradient(100deg,#315fca 0%,#6e91e8 45%,#2a9b91 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lp-gradient 7s linear infinite}
+.lp-primary{position:relative;overflow:hidden;box-shadow:0 10px 24px #315fca2a;transition:transform .22s,box-shadow .22s}
+.lp-primary:after{content:"";position:absolute;inset:-80% auto -80% -35%;width:25%;transform:rotate(22deg);background:#ffffff55;transition:left .6s}
+.lp-primary:hover{transform:translateY(-3px);box-shadow:0 15px 30px #315fca38}
+.lp-primary:hover:after{left:130%}
+.lp-secondary{transition:background .2s,border-color .2s,transform .2s}
+.lp-secondary:hover{transform:translateY(-2px);background:#f2f6ff;border-color:#cbd8f7}
+.lp-art-animated .lp-orbit{animation:lp-orbit 28s linear infinite}
+.lp-art-animated .lp-mock{transform-origin:center;animation:lp-card-float 7s ease-in-out infinite;box-shadow:0 35px 85px #1e3b6c22,0 5px 20px #1e3b6c0c}
+.lp-art-animated .lp-float{animation:lp-float 5s ease-in-out infinite}
+.lp-art-animated .lp-bars i{transform-origin:bottom;animation:lp-bar-wave 2.8s ease-in-out infinite alternate}
+.lp-art-animated .lp-bars i:nth-child(2n){animation-delay:.25s}.lp-art-animated .lp-bars i:nth-child(3n){animation-delay:.5s}.lp-art-animated .lp-bars i:nth-child(4n){animation-delay:.75s}
+.lp-mock{transition:box-shadow .25s}
+.lp-art:hover .lp-mock{box-shadow:0 42px 95px #1e3b6c2b,0 8px 25px #1e3b6c12}
+.lp-strip{position:relative;overflow:hidden}
+.lp-strip b{background:linear-gradient(90deg,#8795aa,#315fca,#2a9b91,#8795aa);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lp-gradient 9s linear infinite}
+.lp-grid article{overflow:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s}
+.lp-grid article:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;transform:scaleY(0);transform-origin:bottom;background:linear-gradient(#6d91eb,#2a9b91);transition:transform .3s}
+.lp-grid article:hover{transform:translateY(-8px);border-color:#d5e0f5;box-shadow:0 22px 45px #20365b12}
+.lp-grid article:hover:before{transform:scaleY(1)}
+.lp-grid article>div b{transition:transform .25s,background .25s}
+.lp-grid article:hover>div b{transform:rotate(-8deg) scale(1.08);background:#e3ebff}
+.lp-steps article{transition:padding .2s,background .2s,border-radius .2s}
+.lp-steps article:hover{padding-inline:12px;border-radius:9px;background:#f7f9ff}
+.lp-steps article>i{transition:transform .25s,background .25s}
+.lp-steps article:hover>i{transform:rotate(12deg) scale(1.1);background:#e5edff}
+.lp-role-grid article{transition:transform .25s,box-shadow .25s,border-color .25s}
+.lp-role-grid article:hover{transform:translateY(-6px);border-color:#d3def5;box-shadow:0 16px 32px #20365b10}
+.lp-cta{position:relative;overflow:hidden;box-shadow:0 25px 65px #1c3d751f}
+.lp-cta:after{content:"";position:absolute;width:380px;height:380px;right:-140px;top:-230px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05;pointer-events:none}
+.lp-cta .lp-primary{position:relative;z-index:1}
+.lp-reveal{animation:lp-section-enter .8s cubic-bezier(.2,.7,.2,1) both}
+.lp-grid article:nth-child(2){transition-delay:.04s}.lp-grid article:nth-child(3){transition-delay:.08s}
+.lp-grid article:nth-child(4){transition-delay:.12s}.lp-grid article:nth-child(5){transition-delay:.16s}.lp-grid article:nth-child(6){transition-delay:.2s}
+.lp-footer .lp-brand b{transition:transform .25s}
+.lp-footer .lp-brand:hover b{transform:rotate(-9deg) scale(1.08)}
+@keyframes lp-copy-enter{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lp-section-enter{from{opacity:.75;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lp-gradient{to{background-position:200% center}}
+@keyframes lp-ambient{from{transform:translate3d(0,0,0) scale(.94)}to{transform:translate3d(30px,22px,0) scale(1.08)}}
+@keyframes lp-orbit{to{transform:rotate(360deg)}}
+@keyframes lp-card-float{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -9px;rotate:0deg}}
+@keyframes lp-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes lp-bar-wave{from{filter:saturate(.8);transform:scaleY(.78)}to{filter:saturate(1.2);transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.landing *,.landing *:before,.landing *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

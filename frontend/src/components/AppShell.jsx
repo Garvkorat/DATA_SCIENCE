@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import NotificationBell from "./notifications/NotificationBell.jsx";
@@ -33,6 +33,14 @@ export default function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem("marketpulse-theme") === "dark" ? "dark" : "light"; }
+    catch { return "light"; }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("marketpulse-theme", theme); } catch {}
+  }, [theme]);
   const visibleSections = useMemo(() => sections.map(section => ({
     ...section,
     links: section.links.filter(link => !link.roles || link.roles.includes(user?.role))
@@ -71,7 +79,7 @@ export default function AppShell() {
       <header className="app-topbar">
         <button className="mobile-menu-button" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>☰</button>
         <div className="topbar-heading"><span>WORKSPACE</span><strong>{pageTitle}</strong></div>
-        <div className="topbar-actions"><span className="topbar-date">B2B sales &amp; marketing intelligence</span><NotificationBell/><Link className="topbar-avatar-link" to="/profile" aria-label="Open my profile"><span className="topbar-avatar" title={user?.name || "User"}>{initials}</span></Link></div>
+        <div className="topbar-actions"><span className="topbar-date">B2B sales &amp; marketing intelligence</span><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} title={theme === "light" ? "Dark mode" : "Light mode"}><span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span className="theme-toggle-label">{theme === "light" ? "Dark" : "Light"}</span></button><NotificationBell/><Link className="topbar-avatar-link" to="/profile" aria-label="Open my profile"><span className="topbar-avatar" title={user?.name || "User"}>{initials}</span></Link></div>
       </header>
       <div className="app-content"><div className="app-content-inner"><div className="mobile-page-context">{pageTitle}</div><Outlet /></div></div>
     </div>

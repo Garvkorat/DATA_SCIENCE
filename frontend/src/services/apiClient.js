@@ -1,27 +1,40 @@
 import axios from "axios";
 
+const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api",
-  timeout: 10000,
+  baseURL,
+  timeout: 15000,
   withCredentials: true,
   headers: { "Content-Type": "application/json" }
 });
 
-let csrfToken;
-let csrfFetchedAt = 0;
+// Keep CSRF bootstrap requests separate from the main client so they can
+// never inherit a stale token or recursively trigger the request interceptor.
+const csrfClient = axios.create({
+  baseURL,
+  timeout: 15000,
+  withCredentials: true,
+  headers: { "Cache-Control": "no-cache", Pragma: "no-cache" }
+});
+
+async function fetchCsrfToken() {
+  const response = await csrfClient.get("/auth/csrf", { params: { _: Date.now() } });
+  const token = response.data?.data?.csrfToken;
+  if (typeof token !== "string" || !token) {
+    throw new Error("Unable to obtain a security token. Please refresh and try again.");
+  }
+  return token;
+}
 
 apiClient.interceptors.request.use(async config => {
   const method = (config.method || "get").toUpperCase();
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
-    // The API and frontend are deployed on separate Render subdomains.
-    // Read the CSRF token from the JSON response because the API cookie is
-    // host-only and cannot be read by JavaScript on the frontend subdomain.
-    if (!csrfToken || Date.now() - csrfFetchedAt > 90 * 60 * 1000) {
-      const response = await apiClient.get("/auth/csrf");
-      csrfToken = response.data?.data?.csrfToken;
-      csrfFetchedAt = Date.now();
-    }
-    if (csrfToken) config.headers["X-CSRF-Token"] = csrfToken;
+    // Fetch a fresh short-lived token for every state-changing request.
+    // This avoids stale in-memory tokens after deployments or long-lived tabs.
+    const token = await fetchCsrfToken();
+    config.headers = config.headers || {};
+    if (typeof config.headers.set === "function") config.headers.set("X-CSRF-Token", token);
+    else config.headers["X-CSRF-Token"] = token;
   }
   return config;
 });

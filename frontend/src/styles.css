@@ -379,3 +379,14 @@ html[data-theme="dark"] .lp-mock{background:#f8faff;color:#18243a}
 html[data-theme="dark"] .lp-float{background:#20334b;border-color:#526984;color:#e8eef8}
 html[data-theme="dark"] .lp-orbit{border-color:#385474}
 @media(prefers-reduced-motion:reduce){.lp-theme-toggle{transition:none}}
+
+
+/* Forgot password / email OTP recovery */
+.auth-forgot-row{display:flex;justify-content:flex-end;margin-top:-7px}
+.auth-forgot-row a,.forgot-resend{color:#416fe0;font-size:.88rem;font-weight:750;text-decoration:none}
+.auth-forgot-row a:hover,.forgot-resend:hover{text-decoration:underline}
+.forgot-password-card{max-width:560px}
+.forgot-password-hint{display:block;line-height:1.5;color:#8b9ab0}
+.forgot-resend{justify-self:center;background:transparent;border:0;padding:5px 10px}
+.forgot-resend:disabled{opacity:.55}
+html[data-theme="dark"] .auth-forgot-row a,html[data-theme="dark"] .forgot-resend{color:#9db8ff}

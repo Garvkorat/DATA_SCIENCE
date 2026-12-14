@@ -17,5 +17,11 @@ export const env = Object.freeze({
  publicRegistrationEnabled: process.env.PUBLIC_REGISTRATION_ENABLED === "true",
  bootstrapAdminName: process.env.BOOTSTRAP_ADMIN_NAME || "",
  bootstrapAdminEmail: process.env.BOOTSTRAP_ADMIN_EMAIL || "",
- bootstrapAdminPassword: process.env.BOOTSTRAP_ADMIN_PASSWORD || ""
+ bootstrapAdminPassword: process.env.BOOTSTRAP_ADMIN_PASSWORD || "",
+ smtpHost: process.env.SMTP_HOST || "",
+ smtpPort: Number(process.env.SMTP_PORT) || 587,
+ smtpSecure: process.env.SMTP_SECURE === "true",
+ smtpUser: process.env.SMTP_USER || "",
+ smtpPass: process.env.SMTP_PASS || "",
+ smtpFrom: process.env.SMTP_FROM || process.env.SMTP_USER || ""
 });

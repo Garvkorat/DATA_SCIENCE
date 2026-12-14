@@ -6,6 +6,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RoleGuard from "./components/RoleGuard.jsx";
 import AppShell from "./components/AppShell.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
@@ -56,7 +57,7 @@ function HomePage(){
 }
 function ForbiddenPage(){return <main className="container"><h1>Access denied</h1><p>You do not have permission to view this page.</p><Link to="/dashboard">Return to dashboard</Link></main>}
 export default function App(){return <AuthProvider><Routes>
-<Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage/>}/><Route path="/register" element={<RegisterPage/>}/><Route path="/forbidden" element={<ForbiddenPage/>}/><Route path="/demo" element={<DemoWebsite/>}/>
+<Route path="/" element={<HomePage/>}/><Route path="/login" element={<LoginPage/>}/><Route path="/forgot-password" element={<ForgotPasswordPage/>}/><Route path="/register" element={<RegisterPage/>}/><Route path="/forbidden" element={<ForbiddenPage/>}/><Route path="/demo" element={<DemoWebsite/>}/>
 <Route element={<ProtectedRoute/>}><Route element={<AppShell/>}>
 <Route path="/dashboard" element={<DashboardPage/>}/><Route path="/profile" element={<ProfilePage/>}/><Route path="/notifications" element={<NotificationsPage/>}/>
 <Route path="/companies" element={<CompaniesPage/>}/><Route path="/companies/new" element={<CompanyForm/>}/><Route path="/companies/:companyId" element={<CompanyDetailsPage/>}/><Route path="/companies/:companyId/edit" element={<CompanyForm/>}/>
